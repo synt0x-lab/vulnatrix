@@ -2,7 +2,7 @@ id: VX-AUTH-07
 title: Missing or Excessive Session Timeout
 summary: Sessions of signed-in users do not expire or expire only after a very long time. A session that falls into the wrong hands can be used for correspondingly long.
 description: |
-  Two limits determine how long a session lasts: the time without activity after which it ends, and the maximum duration regardless of activity. In the application, at least one of these limits is missing or is too long for the protection the data needs.
+  Two limits determine how long a session lasts: the time without activity after which it ends, and the maximum duration regardless of activity. In the application, at least one of these limits is missing although the required level of protection calls for it, or it is too long for the protection the data needs.
 
   The limits must be enforced on the server. If only the cookie expires or a script in the page logs the user out, a copied session identifier remains valid. For tokens such as JSON Web Tokens (JWT), the expiry date in the token has the same function as the maximum duration.
 impact: |
@@ -10,7 +10,7 @@ impact: |
 
   The timeout does not prevent the theft of a session. It limits the period in which a stolen session is useful. A limit on inactivity alone does not stop an attacker who sends requests regularly, which is why a maximum duration is needed as well.
 remediation: |
-  Define both limits according to the sensitivity of the application, and enforce them on the server.
+  Define the limits according to the sensitivity of the application, and enforce them on the server.
 
   NIST SP 800-63B-4 gives the following values, depending on the required assurance level of the authentication. The 12 hours at AAL3 are mandatory; the other values are recommendations:
 
@@ -24,7 +24,7 @@ remediation: |
   - Give access tokens a short validity period, and limit the total duration for which they can be renewed.
   - Warn users before the session ends, so that they do not lose their input.
 
-  To verify the fix, save a session identifier and use it again after the limit for inactivity has passed. Then keep a session active with regular requests and check that it ends at the maximum duration. For the test, the limits can be shortened temporarily.
+  To verify the fix, keep a session active with regular requests and check that it ends at the maximum duration. If there is a limit on inactivity, also save a session identifier and use it again after this limit has passed. The server must refuse it. For the test, the limits can be shortened temporarily.
 references:
   - title: "CWE-1463: Insufficient Session Timeout Value"
     url: https://cwe.mitre.org/data/definitions/1463.html

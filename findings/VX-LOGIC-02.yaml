@@ -1,0 +1,38 @@
+id: VX-LOGIC-02
+title: Workflow Steps Can Be Skipped
+summary: The application does not check on the server whether the required steps of a process have been completed in the intended order. Users can skip steps such as a payment or an approval.
+description: |
+  A process consists of several steps that build on each other, for example shopping cart, address, payment and confirmation. The user interface leads through them in the correct order. The server, however, does not check when a step is called whether the previous ones have been completed.
+
+  A user can therefore call a later step directly, change the order or return to an earlier step after the process has been completed. Sometimes the request also contains a value for the current state, which the server adopts without checking it.
+
+  This finding concerns business processes. If a step of the login can be skipped, the authentication is affected. Steps that are optional for the user are not a weakness.
+impact: |
+  The consequences depend on the step that can be skipped. An attacker may be able to receive a service without paying, have an application processed without the necessary approval, or avoid the confirmation of terms or data.
+
+  In addition, incomplete or contradictory records can arise that disturb subsequent processes. An attacker usually needs an ordinary user account and only affects their own processes, unless a skipped approval has an effect on others.
+remediation: |
+  Manage the state of the process on the server.
+
+  - Define which states exist and which transitions between them are permitted. Refuse all other transitions.
+  - Store the state on the server together with the process and the user. Do not adopt it from the request.
+  - Check all conditions again immediately before the final step, for example whether the payment has actually been received. Confirm payments through a direct message of the payment provider that you verify, not through the return of the browser to your page.
+  - If data is changed after a check or an approval, reset the process so that this step has to be carried out again.
+  - Make sure that a completed process cannot be continued or used a second time.
+
+  To verify the fix, call each step directly without completing the previous ones, and also change the order. Repeat steps after the process has been completed. The server must refuse the request or lead back to the missing step, and the process must not be completed.
+references:
+  - title: "CWE-841: Improper Enforcement of Behavioral Workflow"
+    url: https://cwe.mitre.org/data/definitions/841.html
+  - title: OWASP Business Logic Security Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Business_Logic_Security_Cheat_Sheet.html
+  - title: "OWASP Web Security Testing Guide: Testing for the Circumvention of Work Flows"
+    url: https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/10-Business_Logic_Testing/06-Testing_for_the_Circumvention_of_Work_Flows/
+  - title: "OWASP Top 10:2025 A06 Insecure Design"
+    url: https://top10.owasp.org/2025/A06_2025-Insecure_Design/
+cwe:
+  primary: 841
+owasp: ["A06:2025"]
+asvs: [v5.0.0-2.3.1]
+review:
+  status: draft

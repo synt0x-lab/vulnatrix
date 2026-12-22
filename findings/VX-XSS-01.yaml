@@ -25,7 +25,7 @@ remediation: |
 
   Rejecting certain characters on input alone is not sufficient, because the input does not know its later context.
 
-  To verify the fix, store a value with markup characters and check every page that shows it: the characters must appear as text.
+  To verify the fix, store a value with markup characters and script, and check every page that shows it. The characters must appear as text or, where formatted text is permitted, the value must be cleaned. Script must not run in either case.
 references:
   - title: "CWE-79: Cross-site Scripting"
     url: https://cwe.mitre.org/data/definitions/79.html

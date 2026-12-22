@@ -21,7 +21,7 @@ remediation: |
 
   If users sign in through a central identity provider, the second factor can be required there.
 
-  To verify the fix, sign in with a correct password but without the second factor, and call protected functions directly. Access must be refused on every way to log in.
+  To verify the fix, use an account for which the second factor is required. Sign in with the correct password but without the second factor, and call protected functions directly. Access must be refused on every way to log in.
 references:
   - title: "CWE-308: Use of Single-factor Authentication"
     url: https://cwe.mitre.org/data/definitions/308.html

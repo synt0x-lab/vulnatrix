@@ -1,0 +1,36 @@
+id: VX-DEP-02
+title: Unsupported Software in Use
+summary: The application uses software for which the manufacturer no longer provides security updates. Vulnerabilities that become known in the future will remain open.
+description: |
+  At least one component has reached the end of its support, or its development has been discontinued. This can be the operating system, the server software, the database, the programming language, a framework or a library.
+
+  At the moment of the test, no vulnerability has to be known for the version in use. The difference from an outdated component with a known vulnerability is that no corrected version of this release line can be expected. An ordinary update is therefore not sufficient; a change to a different version line or a different product is necessary.
+
+  Some manufacturers and Linux distributions offer security updates beyond the regular end of support, sometimes for a fee. Software that receives such updates is not covered by this finding.
+impact: |
+  If a vulnerability becomes known, it cannot be corrected with an update. Attackers specifically look for such versions, because a method of attack remains usable for a long time.
+
+  What an attacker can achieve depends on the component and on the vulnerability. As long as none is known that affects the application, there is no direct possibility of attack. The operator, however, loses the ability to react quickly. The later the change takes place, the greater the effort often becomes, because further components depend on the old version.
+remediation: |
+  Replace the software with a version that is supported, or with a different product.
+
+  - Draw up a plan with a responsible person and a date, and check beforehand which other components depend on the change.
+  - If the change is not possible immediately, check whether the manufacturer or another provider offers extended support.
+  - Until then, reduce the attack surface: restrict access through the network, switch off functions that are not needed, and monitor the system more closely. These measures are a temporary solution and do not replace the change.
+  - Keep an inventory of all components with the end of their support, and plan the replacement before this date.
+  - For new components, check whether they are actively maintained.
+
+  To verify the fix, compare the version that is actually running with the support information of the manufacturer. The software must have been replaced or removed, or extended support must be active and its latest updates must be installed.
+references:
+  - title: "CWE-1104: Use of Unmaintained Third Party Components"
+    url: https://cwe.mitre.org/data/definitions/1104.html
+  - title: OWASP Vulnerable Dependency Management Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Vulnerable_Dependency_Management_Cheat_Sheet.html
+  - title: "OWASP Top 10:2025 A03 Software Supply Chain Failures"
+    url: https://top10.owasp.org/2025/A03_2025-Software_Supply_Chain_Failures/
+cwe:
+  primary: 1104
+owasp: ["A03:2025"]
+asvs: [v5.0.0-15.1.1, v5.0.0-15.1.2, v5.0.0-15.2.1]
+review:
+  status: draft

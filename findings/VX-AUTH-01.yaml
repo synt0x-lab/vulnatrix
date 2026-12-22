@@ -2,7 +2,7 @@ id: VX-AUTH-01
 title: User Enumeration
 summary: The application responds differently depending on whether a user account exists. An attacker can find out in this way which user names or e-mail addresses are registered.
 description: |
-  At least one function that can be used without a login reveals whether an account exists for a given user name or e-mail address. The login, the registration and the function for forgotten passwords are typically affected.
+  At least one function that can be used without a login reveals whether an account exists for a given user name or e-mail address. The login, the registration and the function for forgotten passwords are typically affected. This does not include a registration in which users choose a public user name, because it has to report names that are already taken.
 
   The difference can be obvious, for example the messages "unknown user" and "wrong password". It can also lie in the status code, in small deviations of the response or in the response time. The time differs, for example, if the application calculates the password hash only for existing accounts.
 impact: |
@@ -20,7 +20,7 @@ remediation: |
 
   If users choose a public user name, the registration has to report names that are already taken. In this case, and as an additional measure for the other functions, limit the number of requests.
 
-  To verify the fix, send requests for an existing and for a non-existing account to each of these functions, and compare the content, the status code, the headers and the response time over several attempts.
+  To verify the fix, send requests for an existing and for a non-existing account to each of these functions, except for a registration with a public user name, and compare the content, the status code, the headers and the response time over several attempts.
 references:
   - title: "CWE-204: Observable Response Discrepancy"
     url: https://cwe.mitre.org/data/definitions/204.html

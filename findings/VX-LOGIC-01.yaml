@@ -1,0 +1,42 @@
+id: VX-LOGIC-01
+title: Server Trusts Client-Controlled Business Values
+summary: The server adopts values from the request that it should determine or check itself, such as a price or a discount. An attacker can change these values to their own advantage.
+description: |
+  The request contains a value on which a business decision depends, for example the price of an item, a total, a discount, a limit or a quantity. The server uses it without comparing it with its own data or rules.
+
+  The user interface usually offers only correct values, for example in a hidden field, a selection list or a calculation in the browser. The sender of a request can nevertheless change every value in it, because everything that comes from the client is under their control.
+
+  This also includes values that the user may enter but that are outside the sensible range, such as a negative quantity.
+impact: |
+  An attacker can influence the result of a business process, for example buy an item at a lower price, use a discount that they are not entitled to, or exceed a limit. With negative quantities, a credit can arise in some cases.
+
+  The damage is mainly financial and depends on whether the process is checked again before it is completed. Automatic processes without such a check are affected most. The confidentiality of data is usually not affected.
+remediation: |
+  Determine all values that are relevant for a decision on the server.
+
+  - Accept only the choice of the user from the request, for example the identifier and the quantity of an item. Read prices, discounts and limits from your own data, and calculate totals on the server.
+  - Check the values that the user may enter against business rules: type, range, and whether they fit together. Refuse negative or unusually large quantities if they are not intended.
+  - Apply the check again immediately before the process is completed, because values can have changed in the meantime.
+  - If a value has to be passed through the client, protect it with a signature that also covers the user, the process and the time.
+  - Log deviations, and check unusual processes manually.
+
+  Checks in the browser improve the operation but are not a protective measure.
+
+  To verify the fix, change each value that is relevant for the decision in the original request, and complete the process. The server must refuse the request or use its own value. Test the limits of the permitted range as well, including zero, negative and very large numbers.
+references:
+  - title: "CWE-472: External Control of Assumed-Immutable Web Parameter"
+    url: https://cwe.mitre.org/data/definitions/472.html
+  - title: OWASP Business Logic Security Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Business_Logic_Security_Cheat_Sheet.html
+  - title: "OWASP Web Security Testing Guide: Test Business Logic Data Validation"
+    url: https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/10-Business_Logic_Testing/01-Test_Business_Logic_Data_Validation/
+  - title: "OWASP Top 10:2025 A06 Insecure Design"
+    url: https://top10.owasp.org/2025/A06_2025-Insecure_Design/
+cwe:
+  primary: 472
+  rationale: CWE-472 fits values that the server should determine itself, such as a price. If the user may enter the value and only its range is not checked, for example with a negative quantity, use CWE-1284 instead.
+owasp: ["A06:2025"]
+asvs: [v5.0.0-2.2.1, v5.0.0-2.2.2, v5.0.0-2.2.3, v5.0.0-2.3.2]
+gobreakx: [VA-LOGIC-01]
+review:
+  status: draft

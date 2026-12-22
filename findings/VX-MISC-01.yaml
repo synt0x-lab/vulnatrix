@@ -1,0 +1,42 @@
+id: VX-MISC-01
+title: Debug Functionality Enabled in Production
+summary: Functions that are intended for development and troubleshooting are active in the production environment. An attacker can use them to obtain internal information or, depending on the function, to influence the application.
+description: |
+  Frameworks and server software contain aids for developers, for example a debug mode, an interactive console, a profiler, or addresses that show the configuration and the state of the application. In production, such functions are normally not needed, or they are intended only for operating staff. Here, they can be used by people who should not have access.
+
+  A common cause is that the settings of the development environment were adopted unchanged, or that a function was switched on to search for an error and was not switched off afterwards.
+
+  Addresses that show only whether the application is working, for example for a load balancer, are not a weakness as long as they do not disclose internal details.
+impact: |
+  The consequences depend on the function:
+
+  - Overviews of the configuration, the requests or the memory can disclose credentials, session identifiers and data of other users.
+  - Functions that change settings can impair the operation or switch off protective measures.
+  - An interactive console can make it possible to run code on the server.
+
+  If a function shows only general technical information, it mainly helps to prepare further attacks.
+remediation: |
+  Switch off development and diagnostic functions in production.
+
+  - Keep the settings for development and production separate, and make the secure setting the default, so that debugging must be switched on deliberately.
+  - Do not include development tools, test pages and sample applications in the version that is delivered.
+  - If diagnostic functions are necessary for operation, make them accessible only to authorized staff, with a login and preferably only from an internal network. Limit them to the necessary functions.
+  - Check the effective settings automatically with every release.
+
+  If credentials or session identifiers were visible, replace them or make them invalid.
+
+  To verify the fix, call the original addresses again without a login and as an ordinary user. The functions must not be available. Cause an error as well, and check that no debug page appears.
+references:
+  - title: "CWE-489: Active Debug Code"
+    url: https://cwe.mitre.org/data/definitions/489.html
+  - title: "OWASP Web Security Testing Guide: Test Application Platform Configuration"
+    url: https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/02-Configuration_and_Deployment_Management_Testing/02-Test_Application_Platform_Configuration/
+  - title: "OWASP Top 10:2025 A02 Security Misconfiguration"
+    url: https://top10.owasp.org/2025/A02_2025-Security_Misconfiguration/
+cwe:
+  primary: 489
+owasp: ["A02:2025"]
+asvs: [v5.0.0-13.4.2, v5.0.0-13.4.5, v5.0.0-15.2.3]
+gobreakx: [VA-MISC-01]
+review:
+  status: draft

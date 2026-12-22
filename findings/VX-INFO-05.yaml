@@ -1,0 +1,43 @@
+id: VX-INFO-05
+title: Sensitive Responses Can Be Cached
+summary: The application does not prevent browsers or intermediate systems from storing responses with confidential content. Other people may be able to read this content later.
+description: |
+  With the response header `Cache-Control`, an application determines whether a response may be stored. For responses with confidential content, the header is missing here or permits storage. Without this instruction, a browser may decide on its own to keep a response.
+
+  Two types of storage are relevant:
+
+  - The browser stores the response on the user's device. There it can remain after the logout.
+  - A shared cache, for example in a proxy or a content delivery network, stores the response and can deliver it to other users.
+
+  Only responses with confidential content are affected, such as pages with personal data, account details or documents. For public content and static files, storage is useful and intended.
+impact: |
+  If the browser stores the response, an attacker needs access to the user's device or to the browser profile. This is realistic above all for devices that several people share. The attacker can then see content that was opened earlier, but does not gain access to the account.
+
+  If a shared cache stores the response, it can be delivered to other users without any access to the device. The data of several users can then be affected.
+remediation: |
+  Send `Cache-Control: no-store` with all responses that contain confidential content.
+
+  - Set the header centrally for all pages and interfaces that require a login, and allow storage only for individual responses for which it is intended.
+  - Do not rely on `no-cache` or `private`. With `no-cache`, the response may be stored but must be checked before it is used again; `private` excludes only shared caches.
+  - Configure shared caches so that they do not store responses for signed-in users. Check whether rules in the cache override the header of the application, for example on the basis of the file extension.
+  - In addition, the header `Clear-Site-Data: "cache"` can be sent at logout, to remove content that has already been stored in browsers that support it.
+
+  After the change, empty the shared caches that may contain confidential responses.
+
+  To verify the fix, check the `Cache-Control` header of all responses with confidential content, including downloads and API responses. It must contain `no-store`. If there is a shared cache, open the same address with a second account and without a login: the response of the first user must not appear.
+references:
+  - title: "CWE-525: Use of Web Browser Cache Containing Sensitive Information"
+    url: https://cwe.mitre.org/data/definitions/525.html
+  - title: "MDN: Cache-Control"
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control
+  - title: "OWASP Web Security Testing Guide: Testing for Browser Cache Weaknesses"
+    url: https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/04-Authentication_Testing/06-Testing_for_Browser_Cache_Weaknesses/
+  - title: "OWASP Top 10:2025 A06 Insecure Design"
+    url: https://top10.owasp.org/2025/A06_2025-Insecure_Design/
+cwe:
+  primary: 525
+  rationale: CWE-525 fits the usual case, in which the browser stores the response. If only a shared cache such as a proxy or a content delivery network is affected, use the parent CWE-524 instead.
+owasp: ["A06:2025"]
+asvs: [v5.0.0-14.3.2, v5.0.0-14.2.2]
+review:
+  status: draft

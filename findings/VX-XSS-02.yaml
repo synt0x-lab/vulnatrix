@@ -25,7 +25,7 @@ remediation: |
 
   Filters for certain words or characters on input are not sufficient, because they can often be bypassed.
 
-  To verify the fix, repeat the original request and check in the source of the response that markup characters are encoded. Check the other parameters of the page and its error messages as well.
+  To verify the fix, repeat the original request. In an HTML response, the markup characters must be encoded in the source. For other responses, the correct content type is sufficient. Check the other parameters of the page and its error messages as well.
 references:
   - title: "CWE-79: Cross-site Scripting"
     url: https://cwe.mitre.org/data/definitions/79.html

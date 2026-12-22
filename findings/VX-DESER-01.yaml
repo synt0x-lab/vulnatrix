@@ -6,7 +6,7 @@ description: |
 
   Creating or removing an object can trigger code that is already present in the application or in its libraries. An attacker can combine such steps into a chain with an effect that the developers did not intend.
 
-  The data can be found, for example, in cookies, hidden form fields, message queues, caches or uploaded files. Formats that are actually harmless, such as JSON or YAML, can be affected too if the library is configured to read type information from the data.
+  The data can be found, for example, in cookies, hidden form fields, message queues, caches or uploaded files. Formats that are actually harmless, such as JSON or YAML, can be affected too if the library reads type information from the data, which some libraries or older versions do by default.
 impact: |
   In the most serious case, an attacker can run their own code on the server with the permissions of the application. This requires that suitable classes are present in the application or its libraries, which is often the case with widely used frameworks.
 

@@ -1,0 +1,44 @@
+id: VX-INFO-03
+title: Sensitive Files Accessible on the Web Server
+summary: The web server delivers files that are not intended for visitors. An attacker can retrieve them directly by their address and use their content.
+description: |
+  Files that belong to the operation or the development of the application are located in a directory that the web server makes accessible. No special attack is necessary: whoever knows or guesses the address can download them. The names are often predictable, and tools try them automatically.
+
+  Typical examples are:
+
+  - the directory of a version control system, such as `.git`, from which the source code can be restored;
+  - backup copies and exports of databases;
+  - configuration files and files with environment variables, such as `.env`;
+  - log files and temporary files of an editor.
+
+  A directory listing that the web server creates automatically makes the search easier, because it shows all files of a directory. It is a weakness only where it is not intended.
+impact: |
+  The consequences depend on the content. Source code and configuration files can contain credentials with which further systems can be reached. Copies of databases can disclose the data of all users. Log files can contain personal data or session identifiers.
+
+  If the files contain only general technical information, they mainly help an attacker to prepare further attacks. A directory listing alone shows only the names of the files.
+remediation: |
+  Remove the files, and make sure that only intended files are published.
+
+  - Publish only the finished result of the build, not the working directory of the project. Exclude directories such as `.git`.
+  - Store backups, exports and log files outside the directories of the web server.
+  - Configure the web server so that it delivers only the necessary directories and file types and refuses hidden files. Exceptions such as `/.well-known/` can be allowed explicitly.
+  - Switch off automatic directory listings where they are not intended.
+  - Replace all credentials that were contained in accessible files. Removing the file is not enough, because it may already have been downloaded.
+
+  Check in the logs whether the files have been retrieved. An entry in `robots.txt` is not a protection; it even points to the files.
+
+  To verify the fix, request the original addresses again, and also try similar names and other directories. The server must not deliver the content; the status codes 403 and 404 are both suitable. Check that replaced credentials no longer work.
+references:
+  - title: "CWE-552: Files or Directories Accessible to External Parties"
+    url: https://cwe.mitre.org/data/definitions/552.html
+  - title: "OWASP Web Security Testing Guide: Review Old Backup and Unreferenced Files for Sensitive Information"
+    url: https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/02-Configuration_and_Deployment_Management_Testing/04-Review_Old_Backup_and_Unreferenced_Files_for_Sensitive_Information/
+  - title: "OWASP Top 10:2025 A01 Broken Access Control"
+    url: https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/
+cwe:
+  primary: 552
+  rationale: CWE-552 covers all kinds of files that can be retrieved, including version control directories (CWE-527) and backups (CWE-530). If only a directory listing is visible and no sensitive file can be retrieved, use CWE-548 instead.
+owasp: ["A01:2025"]
+asvs: [v5.0.0-13.4.1, v5.0.0-13.4.3, v5.0.0-13.4.7]
+review:
+  status: draft

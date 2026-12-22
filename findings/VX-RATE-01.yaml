@@ -26,7 +26,7 @@ remediation: |
 
   Limit the amount of data per call as well, because otherwise a few calls are enough for large exports.
 
-  To verify the fix, call the function more often than permitted with one account, and check that further calls are rejected and have no effect. Check that changing a header, a parameter or the session does not reset the counter.
+  To verify the fix, call the function more often than permitted with one account, and check that further calls are rejected and have no effect. Check that changing a header, a parameter or the session does not reset the counter. If calls are counted per recipient, a new recipient may start a new counter, but the limit per source or the overall limit must still take effect.
 references:
   - title: "CWE-799: Improper Control of Interaction Frequency"
     url: https://cwe.mitre.org/data/definitions/799.html

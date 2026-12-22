@@ -24,7 +24,7 @@ remediation: |
 
   Escaping input by hand and filtering for SQL keywords are error-prone and are not a substitute for parameters.
 
-  To verify the fix, repeat the original request and check that special characters are treated as data. Search the code for other statements that are assembled from strings.
+  To verify the fix, repeat the original request and check that special characters are treated as data or that a value that is not permitted is rejected. Search the code for other statements that are assembled from strings.
 references:
   - title: "CWE-89: SQL Injection"
     url: https://cwe.mitre.org/data/definitions/89.html

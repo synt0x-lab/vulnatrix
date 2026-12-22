@@ -1,0 +1,38 @@
+id: VX-INFO-04
+title: Sensitive Data in URLs
+summary: The application transmits confidential data as part of the address. Addresses are stored in many places in which confidential data does not belong.
+description: |
+  Confidential values, such as session identifiers, access keys, passwords or personal data, are contained in the path or in the parameters of the URL. Encryption with HTTPS protects the address during transmission but not at the two ends of the connection.
+
+  Addresses are stored or passed on in many places: in the log files of web servers, proxies and monitoring systems, in the history and the bookmarks of the browser, and in tools for analyzing the use of the website. Users also copy them into messages. Depending on the settings, the browser sends the complete address to other websites in the `Referer` header.
+
+  Links that are sent by e-mail, for example for resetting a password, have to contain a secret value. They are not covered by this finding if the value can be used only once and only for a short time.
+impact: |
+  People who have access to one of these places can read the data, although they have no permission for the application itself. If the address contains a session identifier or an access key that is still valid, they can act in the name of the user or the application.
+
+  An attacker from outside cannot simply retrieve the addresses. They need access to a log, to the device of the user or to another place to which the address was passed on.
+remediation: |
+  Transmit confidential data in the body or in a header of the request, not in the address.
+
+  - Send session identifiers in a cookie and access keys in the `Authorization` header.
+  - Use `POST` for forms and searches with confidential entries.
+  - Use an identifier without meaning in addresses instead of personal data such as an e-mail address.
+  - Where a link must contain a secret value, make it valid for one use and a short time. This differs from OWASP ASVS 5.0, which does not name an exception for such links.
+  - Set `Referrer-Policy: strict-origin-when-cross-origin` or `no-referrer`, and mask confidential parameters in log files. These measures reduce the consequences but do not replace the change.
+
+  Make values that have already been transmitted in addresses invalid, and remove them from existing log files where possible.
+
+  To verify the fix, use the affected functions and check the addresses of all requests, for example in the developer tools of the browser and in the server log. They must not contain confidential values, apart from the short-lived links for one use. Check that the server no longer accepts the value as a parameter of the URL.
+references:
+  - title: "CWE-598: Use of HTTP Request With Sensitive Query String"
+    url: https://cwe.mitre.org/data/definitions/598.html
+  - title: "MDN: Referrer-Policy"
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Referrer-Policy
+  - title: "OWASP Top 10:2025 A06 Insecure Design"
+    url: https://top10.owasp.org/2025/A06_2025-Insecure_Design/
+cwe:
+  primary: 598
+owasp: ["A06:2025"]
+asvs: [v5.0.0-14.2.1]
+review:
+  status: draft

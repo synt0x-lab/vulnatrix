@@ -20,7 +20,7 @@ remediation: |
 
   In addition, set `SameSite=Lax` or `SameSite=Strict` on session cookies, and ask for the password again before critical actions.
 
-  To verify the fix, embed the affected page in a frame on a different origin. The browser must refuse to display it. Check all pages with actions, not only the start page.
+  To verify the fix, embed the affected page in a frame on a different origin that is not permitted to embed it. The browser must refuse to display it. Check all pages with actions, not only the start page.
 references:
   - title: "CWE-1021: Improper Restriction of Rendered UI Layers or Frames"
     url: https://cwe.mitre.org/data/definitions/1021.html

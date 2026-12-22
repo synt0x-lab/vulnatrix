@@ -19,7 +19,7 @@ remediation: |
 
   For self-contained tokens, the server needs additional information, for example a list of revoked tokens or, for each user, the time before which issued tokens are invalid. Refresh tokens must be revoked as well. A short validity period reduces the consequences but does not end the session at logout.
 
-  To verify the fix, save a session cookie or token, trigger each of the events, and then send a request with the saved value. The server must refuse it. For the password change, use a second browser that was already signed in.
+  To verify the fix, save a session cookie or token, trigger each of the events, and then send a request with the saved value. The server must refuse it. For the password change, use a second browser that was already signed in. For this event, it is also acceptable if the user can choose to end the other sessions, provided that this choice takes effect on the server.
 references:
   - title: "CWE-1464: Improper Session Invalidation"
     url: https://cwe.mitre.org/data/definitions/1464.html
