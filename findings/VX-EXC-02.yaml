@@ -1,0 +1,46 @@
+id: VX-EXC-02
+title: Unbounded Resource Consumption by a Single Request
+summary: A single request can occupy a very large amount of computing time, memory or storage, because the application does not limit its size or effort. An attacker can slow down the application or make it unavailable with little effort.
+description: |
+  The effort that a request causes depends on values that the sender determines, and the application does not set an upper limit for them. Typical examples are:
+
+  - a parameter for the number of results per page that accepts any value;
+  - a request body or an upload without a maximum size;
+  - a compressed file that becomes many times larger when it is unpacked;
+  - a nested query, for example in GraphQL, that retrieves a large number of linked objects;
+  - a regular expression whose computing time increases extremely with certain inputs.
+
+  In contrast to a missing limit on the number of calls, one request or a few requests are sufficient here.
+impact: |
+  The application responds slowly to other users or fails temporarily. If several applications share the same server or the same database, they can be affected as well. In cloud environments that add capacity automatically, additional costs can arise instead of a failure.
+
+  The confidentiality and the integrity of the data are usually not affected. Normally, the application works again as soon as the request has been processed or aborted, or after a restart.
+remediation: |
+  Set an upper limit for everything that determines the effort of a request, and check it before the processing begins.
+
+  - Limit the size of the request body, of uploads and of individual fields, preferably already in the web server.
+  - Limit the number of results per page on the server, and use the maximum or refuse the request if a larger value is requested.
+  - For archives and images, check the unpacked size, the number of files and the dimensions in pixels.
+  - For nested queries, limit the depth and the total effort.
+  - Replace regular expressions whose computing time can grow without limit, or use a library with guaranteed computing time.
+  - Set a maximum duration for requests and database queries, and make sure that the processing really ends when it is exceeded.
+  - Perform long operations in the background, with a limit on how many run at the same time for each user.
+
+  To verify the fix, repeat the original request, preferably in a test environment. The application must refuse it, reduce it to the permitted maximum or abort it after the defined time, and must respond normally to other requests in the meantime. Test values just above the limit as well.
+references:
+  - title: "CWE-770: Allocation of Resources Without Limits or Throttling"
+    url: https://cwe.mitre.org/data/definitions/770.html
+  - title: OWASP Denial of Service Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Denial_of_Service_Cheat_Sheet.html
+  - title: "OWASP API Security Top 10 2023: API4 Unrestricted Resource Consumption"
+    url: https://api-security.owasp.org/editions/2023/en/0xa4-unrestricted-resource-consumption/
+  - title: "OWASP Top 10:2025 A10 Mishandling of Exceptional Conditions"
+    url: https://top10.owasp.org/2025/A10_2025-Mishandling_of_Exceptional_Conditions/
+cwe:
+  primary: 770
+  rationale: CWE-770 fits missing upper limits for size, number and duration. If the only cause is a regular expression, use CWE-1333 instead; if it is only a compressed file, use CWE-409.
+owasp: ["A10:2025"]
+asvs: [v5.0.0-15.2.2, v5.0.0-4.3.1, v5.0.0-5.2.1, v5.0.0-5.2.3, v5.0.0-1.3.12]
+gobreakx: [VA-EXC-03]
+review:
+  status: draft

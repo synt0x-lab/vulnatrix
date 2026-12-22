@@ -14,7 +14,7 @@ impact: |
   - perform actions in the victim's name;
   - change the page, for example to show a false login form.
 
-  If the session cookie lacks the `HttpOnly` attribute, the script can also read it. The impact grows with the privileges of the users who open the affected page.
+  If the session cookie lacks the `HttpOnly` attribute, the script can also read it. The impact grows with the privileges of the users who open the affected page. A Content Security Policy can make exploitation harder.
 remediation: |
   Encode stored values at the point of output, for the context in which they appear. Use the automatic escaping of the template engine or framework, and do not switch it off for values that users can influence.
 

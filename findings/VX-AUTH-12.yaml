@@ -1,0 +1,38 @@
+id: VX-AUTH-12
+title: Default Credentials in Use
+summary: An account can be used with the credentials that the vendor has set for all installations. Anyone who knows or looks up these credentials can sign in.
+description: |
+  Many products are delivered with a preset account, for example for the first setup of an administration interface, a database or a device. The user name and the password are the same in every installation and are published in manuals and lists. Here, they were not changed after the installation.
+
+  Accounts for tests or demonstrations with simple, known passwords are covered as well if they came with the product.
+
+  Initial credentials are not a weakness if they are random for each installation and have to be changed at the first login.
+impact: |
+  An attacker can sign in without having to guess, and obtains the permissions of the account. Preset accounts often have administrative permissions, so that the attacker can control the affected system and read or change its data.
+
+  Automated tools try known default credentials on a large scale. If the login can be reached from the internet, it must be assumed that this has already happened. If it can be reached only from an internal network, an attacker first needs access to this network.
+remediation: |
+  Change the credentials, or remove the account.
+
+  - Delete or disable preset accounts that are not needed. Create personal accounts for administration.
+  - Set a separate, random password for each remaining account, and store it in a password manager or a system for managing secrets.
+  - Also check databases, message queues, management interfaces and devices that belong to the application, not only its own login.
+  - Make the change of all default credentials a fixed step of the installation, and check it automatically.
+  - Make administration interfaces accessible only from the necessary networks, and require multi-factor authentication there.
+
+  Check in the logs whether the account has already been used without permission. If this cannot be ruled out, examine the system for changes.
+
+  To verify the fix, try the default credentials again on every way to log in. The login must fail. Check the other installations of the same product as well, for example test systems.
+references:
+  - title: "CWE-1392: Use of Default Credentials"
+    url: https://cwe.mitre.org/data/definitions/1392.html
+  - title: "OWASP Web Security Testing Guide: Testing for Default Credentials"
+    url: https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/04-Authentication_Testing/02-Testing_for_Default_Credentials/
+  - title: "OWASP Top 10:2025 A07 Authentication Failures"
+    url: https://top10.owasp.org/2025/A07_2025-Authentication_Failures/
+cwe:
+  primary: 1392
+owasp: ["A07:2025"]
+asvs: [v5.0.0-6.3.2, v5.0.0-6.4.1, v5.0.0-13.2.3]
+review:
+  status: draft

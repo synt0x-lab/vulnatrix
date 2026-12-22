@@ -1,0 +1,43 @@
+id: VX-JWT-01
+title: JWT Signature Not Verified Correctly
+summary: The application accepts tokens (JSON Web Tokens) whose signature is missing, wrong or can be forged. An attacker can create their own tokens and act as another user.
+description: |
+  A JSON Web Token (JWT) contains information about the user, for example the user name and the role. Its content can be read and changed by anyone. Only the signature ensures that the token comes from the intended issuer and has not been changed. In the application, this protection does not work reliably in at least one of the following ways:
+
+  - The signature is not checked at all; the application only reads the content.
+  - The token itself determines the method of the check. The application then accepts, for example, the value `none` for an unsigned token, or it uses the public key of the issuer as if it were a shared secret key.
+  - The application obtains the key from a source named in the token, without restricting it to trusted sources.
+  - The secret key is short, guessable or a published example value, so that an attacker can determine it from a genuine token.
+impact: |
+  An attacker can create a token with any content that the application considers genuine. If the login is based on this token, they can sign in as any user, including privileged ones, without knowing a password. They then have access to the data and functions of this user.
+
+  If other services accept the same tokens and check them in the same way, they are affected as well.
+remediation: |
+  Check the signature of every token before the application uses its content.
+
+  - Use a maintained library and its function for checking, not the function that only decodes the token.
+  - Define the permitted algorithm in the configuration of the application. Never take it from the token, and refuse `none`.
+  - Use keys only from a fixed, trusted source. Do not follow references in the token, such as `jku`, `x5u` or `jwk`, unless they are compared with a list of trusted sources.
+  - For algorithms with a shared key, use a randomly generated key that is at least as long as the output of the hash function, that is 256 bits for `HS256`. A password is not suitable as a key.
+  - If a key was guessable or has become known, replace it. All tokens signed with it then become invalid.
+
+  To verify the fix, send a token with changed content and the original signature, one without a signature and with the algorithm `none`, and one that was signed with a foreign key. Also send a token that was signed with a foreign key and names this key itself, in the header `jwk` or through an address in `jku`. If the issuer uses a public key, also try to use it as a shared key. The application must refuse all of these tokens. If the key was guessable, check that tokens signed with the old key are refused.
+references:
+  - title: "CWE-347: Improper Verification of Cryptographic Signature"
+    url: https://cwe.mitre.org/data/definitions/347.html
+  - title: OWASP JSON Web Token Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html
+  - title: "RFC 8725: JSON Web Token Best Current Practices"
+    url: https://www.rfc-editor.org/rfc/rfc8725.html
+  - title: "OWASP Top 10:2025 A04 Cryptographic Failures"
+    url: https://top10.owasp.org/2025/A04_2025-Cryptographic_Failures/
+cwe:
+  primary: 347
+  rationale: CWE-347 fits if the signature is not checked or is checked incorrectly. If the check is correct and only the key can be guessed, use CWE-1391 instead.
+owasp: ["A04:2025"]
+asvs: [v5.0.0-9.1.1, v5.0.0-9.1.2, v5.0.0-9.1.3]
+typicalCvss:
+  vector: CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N
+  rationale: Assumes that the login is based on the token and that an attacker without an account can forge it. They can choose any user, privileged accounts included, which is why the impact on confidentiality and integrity is high.
+review:
+  status: draft

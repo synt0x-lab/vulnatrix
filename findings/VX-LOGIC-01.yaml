@@ -22,7 +22,7 @@ remediation: |
 
   Checks in the browser improve the operation but are not a protective measure.
 
-  To verify the fix, change each value that is relevant for the decision in the original request, and complete the process. The server must refuse the request or use its own value. Test the limits of the permitted range as well, including zero, negative and very large numbers.
+  To verify the fix, change each value that is relevant for the decision in the original request, and complete the process. For values that the server determines, it must refuse the request or use its own value. For values that the user may enter, it must refuse everything outside the permitted range, for example negative or very large numbers.
 references:
   - title: "CWE-472: External Control of Assumed-Immutable Web Parameter"
     url: https://cwe.mitre.org/data/definitions/472.html

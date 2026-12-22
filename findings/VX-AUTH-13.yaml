@@ -1,0 +1,38 @@
+id: VX-AUTH-13
+title: Password or E-Mail Change Without Reauthentication
+summary: A signed-in user can change the password or the e-mail address of the account without confirming their identity again. An attacker with temporary access to a session can take over the account permanently.
+description: |
+  The password and the e-mail address determine who controls an account: with the password, a user signs in, and through the e-mail address, a new password can be requested. The application permits the change of at least one of them on the basis of the existing session alone.
+
+  The same applies to other information that is used for signing in or for recovering the account, such as a telephone number or the settings of the second factor.
+
+  The process for forgotten passwords is not covered by this finding, because the user confirms their identity there in a different way.
+impact: |
+  An attacker needs access to a session of the victim first, for example at an unlocked device or through a different vulnerability. Without the missing check, this access would end with the session.
+
+  With the change, the attacker can lock the owner out and use the account permanently. If only the e-mail address can be changed, the attacker can then request a new password and achieve the same result.
+remediation: |
+  Require a new confirmation of identity immediately before the change.
+
+  - Ask for the current password when the password is changed. For the e-mail address, the telephone number and the settings of the second factor, require a complete new login, including the second factor if one has been set up.
+  - For accounts without a password, use the method with which the user normally signs in, for example a passkey or the central identity provider.
+  - A login that took place only a few minutes before can be accepted for changes other than that of the password. OWASP ASVS 5.0 requires a full reauthentication before such changes and does not name this exception.
+  - Activate a new e-mail address only after it has been confirmed through a link sent to it.
+  - Notify the owner of every change, for the e-mail address also at the old address.
+  - Limit the number of attempts to enter the current password.
+
+  To verify the fix, send the request for the change directly to the server: without the current password or the new login, and with a wrong password. The change must be refused in each case. Use a session whose login took place some time ago, and test every type of change separately.
+references:
+  - title: "CWE-620: Unverified Password Change"
+    url: https://cwe.mitre.org/data/definitions/620.html
+  - title: OWASP Authentication Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+  - title: "OWASP Top 10:2025 A07 Authentication Failures"
+    url: https://top10.owasp.org/2025/A07_2025-Authentication_Failures/
+cwe:
+  primary: 620
+  rationale: CWE-620 fits if the password can be changed. If only the e-mail address or other information for recovering the account is affected, use CWE-306 instead, because a critical function then lacks the necessary authentication.
+owasp: ["A07:2025"]
+asvs: [v5.0.0-6.2.3, v5.0.0-7.5.1, v5.0.0-6.3.7]
+review:
+  status: draft

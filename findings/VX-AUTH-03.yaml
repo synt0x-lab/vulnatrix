@@ -12,7 +12,7 @@ impact: |
 remediation: |
   Limit failed attempts on the server, and combine several criteria.
 
-  - **Per account:** increase the waiting time after each failed attempt. Avoid locking an account after only a few attempts, because an attacker could use this to lock out users deliberately. Set an upper limit as well: NIST allows at most 100 consecutive failed attempts before the password is disabled. Give the owner a secure way to regain access.
+  - **Per account:** increase the waiting time after each failed attempt. Apply it in the same way to account names that do not exist. Otherwise, it reveals which accounts exist. Avoid locking an account after only a few attempts, because an attacker could use this to lock out users deliberately. Set an upper limit as well: NIST allows at most 100 consecutive failed attempts before the password is disabled. Give the owner a secure way to regain access.
   - **Across accounts:** detect unusual numbers of failed logins from one source and in the application as a whole. Do not rely on the IP address alone, because attackers can spread their requests over many addresses.
   - Apply the limits to every way to log in, including APIs and older versions, and to one-time codes and codes for resetting a password.
   - Offer multi-factor authentication, and require it for privileged accounts.
@@ -21,7 +21,7 @@ remediation: |
 
   A CAPTCHA can make automated attempts more difficult but is not sufficient as the only measure.
 
-  To verify the fix, send a series of failed attempts for one test account and another series spread over several test accounts. Both must be slowed down or stopped. The correct password must not be accepted during a waiting period, and the response must not reveal that it was correct.
+  To verify the fix, send a series of failed attempts for one test account and another series spread over several test accounts. Both must be slowed down or stopped. The correct password must not be accepted during a waiting period, and the response must not reveal that it was correct. Repeat the first series with an account name that does not exist: the application must respond in the same way.
 references:
   - title: "CWE-307: Improper Restriction of Excessive Authentication Attempts"
     url: https://cwe.mitre.org/data/definitions/307.html

@@ -1,0 +1,38 @@
+id: VX-RACE-01
+title: Race Condition in a Limited Operation
+summary: The application checks a limit and performs the operation in two separate steps. With requests sent at the same time, an attacker can exceed the limit.
+description: |
+  Some operations are permitted only once or only up to a certain limit, for example redeeming a voucher, withdrawing a balance or reserving the last item. The application first checks whether the limit has been reached, and only then performs the operation and stores the new state.
+
+  If several requests arrive at almost the same time, all of them can pass the check before the first one has stored the new state. Each of them is then performed. With requests sent one after the other, the limit works correctly, which is why the error is often not noticed in ordinary tests.
+impact: |
+  An attacker can perform the operation more often than permitted: use a voucher several times, spend more than their balance, or obtain more items than are available. The damage is mainly financial, and contradictory records can arise.
+
+  The attack does not succeed with every attempt, because it depends on the exact time at which the requests are processed. An attacker can, however, repeat it automatically. If the operation is checked again later, for example before delivery, the damage can be limited.
+remediation: |
+  Make the check and the change one indivisible step.
+
+  - Let the database perform both in one statement, for example reduce a balance only if it is sufficient, and then check whether a record was changed.
+  - Alternatively, lock the affected record in a transaction before reading it. A transaction without a lock or a suitable isolation level is often not sufficient.
+  - Use a unique constraint in the database for operations that are permitted only once, for example for the combination of voucher and user.
+  - Accept an identifier for each operation that the client keeps when it repeats a request, so that a repeated request does not take effect twice.
+  - If several instances of the application are running, use a mechanism that all of them share. A lock in the memory of one instance is not sufficient.
+
+  To verify the fix, send a larger number of identical requests at the same time, and repeat the test several times. Afterwards, check the stored state: the limit must have been observed in every run. Test different operations that use the same limit at the same time as well.
+references:
+  - title: "CWE-362: Race Condition"
+    url: https://cwe.mitre.org/data/definitions/362.html
+  - title: OWASP Business Logic Security Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Business_Logic_Security_Cheat_Sheet.html
+  - title: "PortSwigger Web Security Academy: Race conditions"
+    url: https://portswigger.net/web-security/race-conditions
+  - title: "OWASP Top 10:2025 A06 Insecure Design"
+    url: https://top10.owasp.org/2025/A06_2025-Insecure_Design/
+cwe:
+  primary: 362
+  rationale: The finding covers every operation whose limit can be exceeded with simultaneous requests. The child CWE-367 fits only if a separate check before the use is the cause; from outside, this can often not be distinguished from a missing lock during the change.
+owasp: ["A06:2025"]
+asvs: [v5.0.0-2.3.3, v5.0.0-2.3.4, v5.0.0-15.4.2]
+gobreakx: [VA-RACE-01, VA-RACE-02]
+review:
+  status: draft

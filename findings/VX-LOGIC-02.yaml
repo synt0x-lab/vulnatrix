@@ -20,7 +20,7 @@ remediation: |
   - If data is changed after a check or an approval, reset the process so that this step has to be carried out again.
   - Make sure that a completed process cannot be continued or used a second time.
 
-  To verify the fix, call each step directly without completing the previous ones, and also change the order. Repeat steps after the process has been completed. The server must refuse the request or lead back to the missing step, and the process must not be completed.
+  To verify the fix, call each step directly without completing the required previous ones, and also change the order of the required steps. Repeat steps after the process has been completed. The server must refuse the request or lead back to the missing step, and the process must not be completed. Skipping an optional step and changing an earlier step in the intended way are permitted.
 references:
   - title: "CWE-841: Improper Enforcement of Behavioral Workflow"
     url: https://cwe.mitre.org/data/definitions/841.html

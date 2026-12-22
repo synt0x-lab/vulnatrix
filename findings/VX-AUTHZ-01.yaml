@@ -14,7 +14,7 @@ impact: |
 remediation: |
   Check the permission on the server for every request, before the function runs.
 
-  - Enforce the check in a central place, such as middleware or a policy layer, and not separately in each handler.
+  - Enforce the check in a central place, such as middleware or a policy layer, and not separately in each handler. Base the decision on the function that is actually called, not on the text of the address.
   - Deny by default: a new endpoint without an explicit rule must not be reachable.
   - Derive the role and the permissions from the server-side session or a verified token, never from values the client can change.
   - Hiding a function in the user interface improves usability but does not protect it.

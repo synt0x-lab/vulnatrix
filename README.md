@@ -6,6 +6,11 @@ the code is Apache-2.0 ([LICENSE](LICENSE)).
 
 Not released yet.
 
+## Choosing a finding
+
+Some cases fit two findings. [Choosing between similar findings](guides/choosing-a-finding.md)
+shows which one to use.
+
 ## Validating the data
 
 Every release contains `vulnatrix.json` and the schema it was built with,

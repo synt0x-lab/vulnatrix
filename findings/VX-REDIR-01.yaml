@@ -1,0 +1,36 @@
+id: VX-REDIR-01
+title: Open Redirect
+summary: The application redirects visitors to an address that is taken from the request without checking it. An attacker can create a link that begins with the trusted address of the application but leads to a different website.
+description: |
+  Many applications redirect the user after an action, for example to the page that was requested before the login. If the destination is contained in a parameter of the address and is not checked, it can also be an external website.
+
+  The victim sees the familiar name of the application in the link and does not notice the change, or notices it only after the redirect. Simple checks can often be avoided, for example with an address that begins with `//`, with a backslash, or with a name that only begins with the trusted one.
+
+  Redirects to external websites that are intended and restricted to a fixed list are not a weakness.
+impact: |
+  An attacker can use the link for deception, for example to lead the victim to a copy of the login page. The victim must open the link and then enter data on the external website or trust it in another way. The redirect alone does not give the attacker access to the application.
+
+  In combination with other functions, the consequences can be greater. If the application adds confidential values to the destination address, for example during a login with another service, they can reach the attacker.
+remediation: |
+  Do not take the destination of a redirect from the request without a check.
+
+  - If possible, use a fixed destination or store the destination on the server, for example in the session.
+  - If the destination must be passed on, use an identifier that the server assigns to a fixed address.
+  - If only pages of the application are intended, accept only paths within the application. Parse the address with the same rules as a browser, and refuse it if it contains a host name or a different scheme.
+  - If external destinations are necessary, compare the scheme and the complete host name with a fixed list.
+  - For other external destinations, do not redirect automatically. Show a page that names the destination and lets the user decide.
+
+  To verify the fix, use an external address as the destination, and also try the notations `//`, backslashes, a user name before the host name (`@`) and a name that is similar to a permitted one. The application must not redirect automatically to a destination that is not permitted. It may refuse the request, use a default page or show a notice.
+references:
+  - title: "CWE-601: Open Redirect"
+    url: https://cwe.mitre.org/data/definitions/601.html
+  - title: OWASP Unvalidated Redirects and Forwards Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html
+  - title: "OWASP Top 10:2025 A01 Broken Access Control"
+    url: https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/
+cwe:
+  primary: 601
+owasp: ["A01:2025"]
+asvs: [v5.0.0-3.7.2, v5.0.0-3.7.3]
+review:
+  status: draft

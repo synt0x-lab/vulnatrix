@@ -1,0 +1,42 @@
+id: VX-JWT-02
+title: JWT Claims Not Validated
+summary: The application checks the signature of a token (JSON Web Token), but not whether the token is still valid and intended for it. An attacker can use genuine tokens that should no longer be accepted, or not here.
+description: |
+  A JSON Web Token (JWT) with a correct signature is genuine, but that alone does not mean that it is valid for this application at this time. For this, the token contains further information (claims). At least one of the following checks is missing although it is necessary:
+
+  - The time: the token has expired (`exp`) or is not valid yet (`nbf`).
+  - The recipient (`aud`): the token was issued for a different application. This check is necessary if the issuer supplies several applications.
+  - The issuer (`iss`): the token comes from a different source whose key the application also accepts.
+  - The type: a token for a different purpose is used, for example an ID token instead of an access token.
+
+  Whether a token becomes invalid at logout is a separate question and is not covered by this finding.
+impact: |
+  The consequences depend on the missing check. If the expiry is not checked, an intercepted token can be used without a time limit. If the recipient or the issuer is not checked, an attacker can sign in with a token that they obtained from a different application, possibly one that they operate themselves.
+
+  The attacker needs a genuine token for this and cannot change its content. They usually obtain the permissions of the user for whom it was issued. The effect can be greater if the same user name or identifier belongs to different people at different issuers.
+remediation: |
+  After checking the signature, check all information on which the validity depends, and refuse the token if a check fails or a required claim is missing.
+
+  - Check `exp` and, if present, `nbf`. Allow only a small deviation between the clocks, for example one minute.
+  - Compare `iss` with the expected issuer, and use only the keys of this issuer.
+  - Compare `aud` with the identifier of your own application. If the issuer supplies several applications, every token must name the recipients for which it is intended.
+  - Accept only the type of token that is intended for the purpose: access tokens for calling an interface, ID tokens only for the login.
+  - Set these requirements explicitly in the configuration of the library. Not every library checks all claims by default.
+
+  To verify the fix, use genuine tokens in which one item at a time does not fit: an expired one, one for a different application, one from a different issuer and one of a different type. The application must refuse all of them. Cases that cannot occur in the environment, for example because there is only one application, can be omitted.
+references:
+  - title: "CWE-304: Missing Critical Step in Authentication"
+    url: https://cwe.mitre.org/data/definitions/304.html
+  - title: OWASP JSON Web Token Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html
+  - title: "RFC 8725: JSON Web Token Best Current Practices"
+    url: https://www.rfc-editor.org/rfc/rfc8725.html
+  - title: "OWASP Top 10:2025 A07 Authentication Failures"
+    url: https://top10.owasp.org/2025/A07_2025-Authentication_Failures/
+cwe:
+  primary: 304
+owasp: ["A07:2025"]
+asvs: [v5.0.0-9.2.1, v5.0.0-9.2.2, v5.0.0-9.2.3, v5.0.0-9.2.4]
+gobreakx: [VA-JWT-02]
+review:
+  status: draft

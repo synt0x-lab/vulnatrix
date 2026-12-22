@@ -19,7 +19,7 @@ remediation: |
 
   - Set the header centrally for all pages and interfaces that require a login, and allow storage only for individual responses for which it is intended.
   - Do not rely on `no-cache` or `private`. With `no-cache`, the response may be stored but must be checked before it is used again; `private` excludes only shared caches.
-  - Configure shared caches so that they do not store responses for signed-in users. Check whether rules in the cache override the header of the application, for example on the basis of the file extension.
+  - Configure shared caches so that they do not store responses with confidential content. Check whether rules in the cache override the header of the application, for example on the basis of the file extension.
   - In addition, the header `Clear-Site-Data: "cache"` can be sent at logout, to remove content that has already been stored in browsers that support it.
 
   After the change, empty the shared caches that may contain confidential responses.

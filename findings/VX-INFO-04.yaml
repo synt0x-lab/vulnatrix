@@ -6,7 +6,7 @@ description: |
 
   Addresses are stored or passed on in many places: in the log files of web servers, proxies and monitoring systems, in the history and the bookmarks of the browser, and in tools for analyzing the use of the website. Users also copy them into messages. Depending on the settings, the browser sends the complete address to other websites in the `Referer` header.
 
-  Links that are sent by e-mail, for example for resetting a password, have to contain a secret value. They are not covered by this finding if the value can be used only once and only for a short time.
+  Links that are sent by e-mail, for example for resetting a password, have to contain a secret value. They are not covered by this finding if the value can be used only once and only for a short time. The same applies to the authorization code that OAuth 2.0 and OpenID Connect pass in the address during a login, because it is also valid only once and for a short time.
 impact: |
   People who have access to one of these places can read the data, although they have no permission for the application itself. If the address contains a session identifier or an access key that is still valid, they can act in the name of the user or the application.
 
@@ -17,12 +17,12 @@ remediation: |
   - Send session identifiers in a cookie and access keys in the `Authorization` header.
   - Use `POST` for forms and searches with confidential entries.
   - Use an identifier without meaning in addresses instead of personal data such as an e-mail address.
-  - Where a link must contain a secret value, make it valid for one use and a short time. This differs from OWASP ASVS 5.0, which does not name an exception for such links.
+  - Where a link must contain a secret value, make it valid for one use and a short time. The same applies to the authorization code of OAuth 2.0 and OpenID Connect. Access tokens and ID tokens must not appear in the address. The two exceptions differ from OWASP ASVS 5.0, which does not name any.
   - Set `Referrer-Policy: strict-origin-when-cross-origin` or `no-referrer`, and mask confidential parameters in log files. These measures reduce the consequences but do not replace the change.
 
   Make values that have already been transmitted in addresses invalid, and remove them from existing log files where possible.
 
-  To verify the fix, use the affected functions and check the addresses of all requests, for example in the developer tools of the browser and in the server log. They must not contain confidential values, apart from the short-lived links for one use. Check that the server no longer accepts the value as a parameter of the URL.
+  To verify the fix, use the affected functions and check the addresses of all requests, for example in the developer tools of the browser and in the server log. They must not contain confidential values, apart from the short-lived links for one use and the authorization code of OAuth 2.0 and OpenID Connect. Access tokens and ID tokens must not appear in any address. Check that the server no longer accepts the value as a parameter of the URL.
 references:
   - title: "CWE-598: Use of HTTP Request With Sensitive Query String"
     url: https://cwe.mitre.org/data/definitions/598.html

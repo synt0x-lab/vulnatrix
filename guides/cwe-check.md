@@ -11,6 +11,9 @@ primary CWE fits only one of the cases. Check it before you use it in a report.
 | `VX-INFO-03` Sensitive Files Accessible on the Web Server | CWE-552, if files can be retrieved | CWE-548 if only a directory listing is visible |
 | `VX-INFO-05` Sensitive Responses Can Be Cached | CWE-525, if the browser stores the response | CWE-524 if only a shared cache is affected |
 | `VX-LOGIC-01` Server Trusts Client-Controlled Business Values | CWE-472, if the server should determine the value itself | CWE-1284 if the user may enter the value and only its range is not checked |
+| `VX-JWT-01` JWT Signature Not Verified Correctly | CWE-347, if the signature is not checked or is checked incorrectly | CWE-1391 if only the key can be guessed |
+| `VX-AUTH-13` Password or E-Mail Change Without Reauthentication | CWE-620, if the password can be changed | CWE-306 if only the e-mail address or other recovery information is affected |
+| `VX-EXC-02` Unbounded Resource Consumption by a Single Request | CWE-770, if an upper limit is missing | CWE-1333 if the only cause is a regular expression, CWE-409 if it is only a compressed file |
 
 The reason is in `cwe.rationale` of `vulnatrix.json`. Only the Ghostwriter export contains it, in
 the internal field `finding_guidance`; no other target has a field that is certain to stay out of
