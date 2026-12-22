@@ -1,0 +1,46 @@
+id: VX-XSS-03
+title: DOM-Based Cross-Site Scripting (XSS)
+summary: Script of the application inserts a value that an attacker can influence into the page in an unsafe way. If a victim opens a prepared link or page, script of the attacker runs in the victim's browser.
+description: |
+  In DOM-based cross-site scripting, the error lies in the client-side code. Script of the application reads a value, for example from the address of the page or from a message sent by another window, and passes it to a function that interprets it as markup or code.
+
+  Functions such as `innerHTML`, `document.write` and `eval` are typical, as are link targets that are set without checking the scheme, and features of a framework that switch off automatic escaping.
+
+  The server is often not involved. The part of the address after the `#` is not sent to it at all. Encoding on the server therefore does not correct the error, and the attack may not be visible in the server logs.
+impact: |
+  The script runs in the origin of the application, with the session of a victim who is signed in. An attacker can:
+
+  - read what the victim can see in the application;
+  - perform actions in the victim's name;
+  - change the page, for example to show a false login form.
+
+  If the session cookie lacks the `HttpOnly` attribute, the script can also read it. The victim must open a link or a page that the attacker has prepared. A Content Security Policy can make exploitation harder.
+remediation: |
+  Correct the client-side code at the point where it inserts the value.
+
+  - Insert text with `textContent` or an equivalent safe function, or use the automatic escaping of the framework.
+  - If the value may contain formatted text, clean it with a maintained sanitizer directly before it is inserted.
+  - Allow only expected schemes such as `https` where a value becomes a link target or the address of a redirect.
+  - Do not pass values to functions that run text as code, such as `eval` or `setTimeout` with a text argument.
+  - For messages from other windows (`postMessage`), check the origin of the sender and the format of the message.
+  - As a second line of defense, add a Content Security Policy. With the directive `require-trusted-types-for 'script'`, supporting browsers refuse to pass plain text to many of the dangerous functions.
+
+  To verify the fix, repeat the original attack in a browser. The script must not run: the value must appear as text, be cleaned or be discarded. Search the client-side code for other uses of the same functions.
+references:
+  - title: "CWE-79: Cross-site Scripting"
+    url: https://cwe.mitre.org/data/definitions/79.html
+  - title: OWASP DOM based XSS Prevention Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/DOM_based_XSS_Prevention_Cheat_Sheet.html
+  - title: "MDN: Trusted Types API"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/Trusted_Types_API
+  - title: "OWASP Top 10:2025 A05 Injection"
+    url: https://top10.owasp.org/2025/A05_2025-Injection/
+cwe:
+  primary: 79
+owasp: ["A05:2025"]
+asvs: [v5.0.0-3.2.2, v5.0.0-3.5.5, v5.0.0-1.2.2]
+typicalCvss:
+  vector: CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:A/VC:N/VI:N/VA:N/SC:L/SI:L/SA:N
+  rationale: Assumes an attacker without an account and a victim who opens a prepared link; the effect is limited to the victim's browser session.
+review:
+  status: draft

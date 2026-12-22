@@ -1,0 +1,9 @@
+id: VX-AUTHZ-01
+title: Authorization
+summary: Text.
+description: Text.
+impact: Text.
+remediation: Text.
+references: [{title: CWE-862, url: https://cwe.mitre.org/data/definitions/862.html}]
+cwe: {primary: 862, rationale: Typical.}
+review: {status: draft}

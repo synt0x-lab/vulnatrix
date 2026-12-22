@@ -1,0 +1,18 @@
+title,description,severity,impact,mitigation,replication_steps,host_detection_techniques,network_detection_techniques,references,finding_type,finding_guidance,tags
+"Quotes ""and"" <tags> & more","<p>Summary with &lt;b&gt;, &amp; and &quot;quotes&quot;.</p>
+<p>First <code>&lt;script&gt;</code> paragraph, with a comma.</p>
+<ul>
+<li><strong>one</strong></li>
+<li>two</li>
+</ul>",Critical,<p>Impact.</p>,"<ol>
+<li>Do</li>
+<li>Check</li>
+</ol>",,,,"<ul>
+<li><a href=""https://cwe.mitre.org/data/definitions/89.html"">CWE-89</a></li>
+<li><a href=""https://example.org/?a=1&amp;b=2"">A &amp; B</a></li>
+</ul>",Web,"<p>Vulnatrix VX-SQLI-01. Add the affected component, the evidence and the replication steps, and check the severity.</p>","vulnatrix,VX-SQLI-01,CWE-89,CWE-943,A05:2025"
+Minimal,"<p>Summary.</p>
+<p>Text.</p>",Informational,<p>Text.</p>,<p>Text.</p>,,,,"<ul>
+<li><a href=""https://cwe.mitre.org/data/definitions/862.html"">CWE-862</a></li>
+</ul>",Web,"<p>Vulnatrix VX-AUTHZ-01. Add the affected component, the evidence and the replication steps, and check the severity.</p>
+<p>CWE-862: Why &lt;this&gt; CWE.</p>","vulnatrix,VX-AUTHZ-01,CWE-862"

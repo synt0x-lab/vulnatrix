@@ -1,0 +1,39 @@
+id: VX-SSTI-01
+title: Server-Side Template Injection
+summary: The application inserts input into the text of a template that the server then processes. An attacker can use the instructions of the template engine and, depending on the engine, run their own code on the server.
+description: |
+  Template engines create pages, e-mails and documents from a fixed text with placeholders. Normally, input is passed to the engine as a value for a placeholder and is not interpreted. Here, input becomes part of the template itself. The engine then executes instructions contained in it.
+
+  This often happens when a text is assembled from parts before it is passed to the engine, or when users can edit templates, for example for e-mails or reports, and the engine is not restricted for this.
+
+  At first sight, the result can look like cross-site scripting, because input appears in the page. The difference is that the server calculates the instructions, for example it returns the result of an arithmetic expression.
+impact: |
+  The consequences depend on the template engine and on the objects that the template can access. With many engines, an attacker can run their own code on the server and thus gain control over the application and its data.
+
+  If the engine offers only simple placeholders or is effectively restricted, the attacker may still be able to read values that are available to the template, such as configuration settings or data of other users.
+remediation: |
+  Keep templates and input strictly separate.
+
+  - Use only fixed templates that are part of the application, and pass input to them exclusively as values.
+  - If users can choose a template, select it on the server from a fixed list of names.
+  - Pass only the values to the template that it needs, not complete objects of the application or the configuration.
+  - If users must be able to edit templates, use an engine without its own program logic, or switch on the restricted mode (sandbox) of the engine with a short list of permitted functions. Limit this right to a few users, and process the templates in an isolated environment.
+
+  Do not try to filter the characters of the template language from the input. The spelling differs between engines and can often be varied.
+
+  To verify the fix, send an arithmetic expression in the notation of the template engine. It must be rejected or appear unchanged as text; its result must not appear. If users may edit templates, check instead that only the permitted functions and values can be reached.
+references:
+  - title: "CWE-1336: Improper Neutralization of Special Elements Used in a Template Engine"
+    url: https://cwe.mitre.org/data/definitions/1336.html
+  - title: OWASP Server-Side Template Injection Prevention Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Template_Injection_Prevention_Cheat_Sheet.html
+  - title: "OWASP Top 10:2025 A05 Injection"
+    url: https://top10.owasp.org/2025/A05_2025-Injection/
+cwe:
+  primary: 1336
+owasp: ["A05:2025"]
+asvs: [v5.0.0-1.3.7]
+gobreakx: [VA-SSTI-01]
+variantOf: VX-CODE-01
+review:
+  status: draft

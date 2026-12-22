@@ -1,0 +1,41 @@
+id: VX-AUTH-03
+title: Missing Protection Against Password Guessing
+summary: The application does not effectively limit failed login attempts. An attacker can try many passwords automatically until one of them is correct.
+description: |
+  The login accepts a large number of failed attempts in a short time without slowing them down, blocking them or asking for additional proof. Other places where a secret is checked, for example the entry of one-time codes, can have the same weakness.
+
+  Attackers use this in different ways: they try many passwords for one account, a few common passwords for many accounts (password spraying), or combinations of user names and passwords that were stolen from other services (credential stuffing). A limit that counts only the attempts for a single account does not stop the last two.
+impact: |
+  An attacker can take over accounts whose password is easy to guess or is also used for another service that was compromised. They then have the permissions of the affected users.
+
+  How successful this is depends on the passwords of the users. If a second factor is required, a guessed password alone is not sufficient for a login. A short one-time code can be guessed as well, however, if the number of attempts is not limited.
+remediation: |
+  Limit failed attempts on the server, and combine several criteria.
+
+  - **Per account:** increase the waiting time after each failed attempt. Avoid locking an account after only a few attempts, because an attacker could use this to lock out users deliberately. Set an upper limit as well: NIST allows at most 100 consecutive failed attempts before the password is disabled. Give the owner a secure way to regain access.
+  - **Across accounts:** detect unusual numbers of failed logins from one source and in the application as a whole. Do not rely on the IP address alone, because attackers can spread their requests over many addresses.
+  - Apply the limits to every way to log in, including APIs and older versions, and to one-time codes and codes for resetting a password.
+  - Offer multi-factor authentication, and require it for privileged accounts.
+  - Reject passwords that are known from data breaches.
+  - Log failed attempts, and raise an alert if their number is unusual.
+
+  A CAPTCHA can make automated attempts more difficult but is not sufficient as the only measure.
+
+  To verify the fix, send a series of failed attempts for one test account and another series spread over several test accounts. Both must be slowed down or stopped. The correct password must not be accepted during a waiting period, and the response must not reveal that it was correct.
+references:
+  - title: "CWE-307: Improper Restriction of Excessive Authentication Attempts"
+    url: https://cwe.mitre.org/data/definitions/307.html
+  - title: OWASP Authentication Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+  - title: OWASP Credential Stuffing Prevention Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Credential_Stuffing_Prevention_Cheat_Sheet.html
+  - title: "NIST SP 800-63B-4: Authentication and Authenticator Management"
+    url: https://pages.nist.gov/800-63-4/sp800-63b.html
+  - title: "OWASP Top 10:2025 A07 Authentication Failures"
+    url: https://top10.owasp.org/2025/A07_2025-Authentication_Failures/
+cwe:
+  primary: 307
+owasp: ["A07:2025"]
+asvs: [v5.0.0-6.1.1, v5.0.0-6.3.1]
+review:
+  status: draft

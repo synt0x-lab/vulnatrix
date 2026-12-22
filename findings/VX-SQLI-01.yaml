@@ -1,0 +1,46 @@
+id: VX-SQLI-01
+title: SQL Injection
+summary: The application builds a SQL statement from user-controlled input without separating the input from the statement. An attacker can change the meaning of the statement and make the database run queries of their choice.
+description: |
+  SQL injection occurs when input becomes part of the text of a SQL statement instead of being passed to the database as a value. A quote, a comment sign or a keyword in the input is then interpreted as SQL.
+
+  The input can come from any source an attacker influences: URL parameters, form fields, JSON bodies, headers and cookies, but also values that were stored earlier and are used in a later statement (second-order injection). Parts of a statement that cannot be bound as parameters, such as column names in an `ORDER BY` clause, are affected as well if they are taken over unchecked.
+
+  The weakness can be exploited even if the response contains no query results or error messages. An attacker can then infer data from differences in the response or in the response time.
+impact: |
+  The consequences depend on the affected statement, the privileges of the database account and the database product. Typically an attacker can:
+
+  - read data the application does not intend to show, including data of other users;
+  - change or delete data if the account may write and the statement or the driver allows it;
+  - bypass checks that rely on the query result, for example a login.
+
+  With a highly privileged account, some database products also allow access to files or the execution of operating system commands.
+remediation: |
+  Pass every value to the database as a parameter (prepared statement or parameterized query). The structure of the statement is then fixed before the input is processed. An ORM offers the same protection only as long as no raw SQL is assembled from input.
+
+  - Where a parameter is not possible, for example for a column name or a sort direction, map the input to a fixed list of allowed values and reject everything else.
+  - Treat values read from the database like any other input when they are used in a statement.
+  - Give the application's database account only the privileges it needs. This limits the damage but does not remove the weakness.
+
+  Escaping input by hand and filtering for SQL keywords are error-prone and are not a substitute for parameters.
+
+  To verify the fix, repeat the original request and check that special characters are treated as data. Search the code for other statements that are assembled from strings.
+references:
+  - title: "CWE-89: SQL Injection"
+    url: https://cwe.mitre.org/data/definitions/89.html
+  - title: OWASP SQL Injection Prevention Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html
+  - title: OWASP Query Parameterization Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Query_Parameterization_Cheat_Sheet.html
+  - title: "OWASP Top 10:2025 A05 Injection"
+    url: https://top10.owasp.org/2025/A05_2025-Injection/
+cwe:
+  primary: 89
+owasp: ["A05:2025"]
+asvs: [v5.0.0-1.2.4]
+typicalCvss:
+  vector: CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N
+  rationale: Assumes an injection reachable over the network with an ordinary user account, and a database account that can read and change all data of the application.
+gobreakx: [VA-SQLI-01, VA-SQLI-02, VA-SQLI-03]
+review:
+  status: draft

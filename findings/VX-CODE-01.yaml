@@ -1,0 +1,40 @@
+id: VX-CODE-01
+title: Code Injection
+summary: The application executes input as program code. An attacker can run their own code on the server with the permissions of the application.
+description: |
+  Many programming languages can execute text as code while the program is running, for example with a function such as `eval`. Expression languages of frameworks and rule engines offer similar possibilities. If input becomes part of such a text, an attacker can add their own instructions.
+
+  Such functions are often used to calculate formulas, to evaluate filters and rules that users define, or to convert data into objects. The input can also have been stored earlier and be executed only later, for example in a scheduled task.
+
+  The code runs inside the application itself. In contrast to the injection of operating system commands, no external program is needed.
+impact: |
+  An attacker can do everything that the application itself can do: read and change its data, use its credentials for databases and other services, and interrupt its operation. In many environments, they can also start programs of the operating system from the code.
+
+  If the language or the environment restricts the executed code effectively, the consequences are smaller. Such restrictions have often been bypassed in the past.
+remediation: |
+  Do not execute input as code.
+
+  - Replace the function with one that only processes data. For JSON, use a JSON parser; to select a function, use a fixed table of permitted names.
+  - If users must be able to enter formulas or rules, use a small, purpose-built language with a maintained parser that knows only the necessary operations and has no access to objects of the application.
+  - If the execution of code entered by users is the purpose of the function, run it in an isolated environment without access to the application, its credentials and the internal network, and limit the computing time and the memory.
+
+  Filters for certain words or characters are not sufficient, because the same instruction can be written in many ways.
+
+  To verify the fix, repeat the original request and send other instructions of the language. They must be rejected or treated as text. If formulas, rules or code are permitted, only the intended operations may work, and there must be no access to the application or the server. Search the code for other uses of the same functions.
+references:
+  - title: "CWE-94: Code Injection"
+    url: https://cwe.mitre.org/data/definitions/94.html
+  - title: OWASP Injection Prevention Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Injection_Prevention_Cheat_Sheet.html
+  - title: "OWASP Top 10:2025 A05 Injection"
+    url: https://top10.owasp.org/2025/A05_2025-Injection/
+cwe:
+  primary: 94
+  rationale: The application builds code from input, which is exactly the case CWE-94 describes. The child CWE-95 covers only the direct evaluation of a value with a function such as eval; the finding also covers expression languages and code that is stored first and executed later.
+owasp: ["A05:2025"]
+asvs: [v5.0.0-1.3.2]
+typicalCvss:
+  vector: CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N
+  rationale: Assumes an attacker with an ordinary user account and code that runs without effective isolation, with the permissions of the application.
+review:
+  status: draft

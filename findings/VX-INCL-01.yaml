@@ -1,0 +1,39 @@
+id: VX-INCL-01
+title: Local File Inclusion
+summary: The application uses input to decide which file it loads and executes as part of its own code. An attacker can make it include other files and may be able to run their own code.
+description: |
+  The application loads a part of a page or a module with an instruction such as `include` or `require` and takes the name of the file, or a part of it, from the request. If the value is not restricted to the intended files, an attacker can name a different file on the server.
+
+  In contrast to a function that only reads files, the application executes the program code in the included file. Text without program code is output as it is.
+
+  The weakness occurs mainly in PHP applications. In PHP, special addresses such as `php://filter` can also be used, with which source code can be output instead of being executed. If the setting `allow_url_include` is switched on, files from external servers can be included as well. It is switched off by default.
+impact: |
+  An attacker can read files that the application's operating system account may read, for example configuration files with credentials or source code.
+
+  If they manage to place program code in a file on the server, for example through an upload or an entry in a log file, they can have it executed by including this file. They then control the application with the permissions of its account. In some PHP environments, this is possible even without such a file.
+remediation: |
+  Do not use input as a file name in instructions that load code.
+
+  - Assign each permitted value to a fixed file in the code, for example in a table, and reject all other values or use a default page.
+  - If a table is not possible, compare the value with a list of the permitted names. Checking only for `../` or adding a file extension is not sufficient.
+  - Use a template engine or the routing of the framework instead of including files by their name.
+  - In PHP, leave `allow_url_include` switched off, and restrict the accessible directories with `open_basedir` as an additional measure.
+  - Store uploaded files outside the directories from which code is loaded.
+
+  To verify the fix, repeat the original request, and also try other existing files, absolute paths and, in PHP, addresses such as `php://filter`. The application must reject the value or show the default page. It must not include any file that is not intended.
+references:
+  - title: "CWE-98: PHP Remote File Inclusion"
+    url: https://cwe.mitre.org/data/definitions/98.html
+  - title: "OWASP Web Security Testing Guide: Testing for Local File Inclusion"
+    url: https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/07-Input_Validation_Testing/11.1-Testing_for_Local_File_Inclusion/
+  - title: "PHP Manual: Filesystem and Streams Configuration"
+    url: https://www.php.net/manual/en/filesystem.configuration.php
+  - title: "OWASP Top 10:2025 A05 Injection"
+    url: https://top10.owasp.org/2025/A05_2025-Injection/
+cwe:
+  primary: 98
+  rationale: CWE-98 describes unrestricted file names in include and require statements of PHP. Despite its short name, it also covers local files. For an application in another language, use the parent CWE-829 instead.
+owasp: ["A05:2025"]
+asvs: [v5.0.0-5.3.2]
+review:
+  status: draft

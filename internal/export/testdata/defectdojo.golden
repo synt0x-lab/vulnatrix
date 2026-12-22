@@ -1,0 +1,50 @@
+{
+  "description": "Finding texts of the Vulnatrix library, not results of a test.",
+  "findings": [
+    {
+      "title": "Quotes \"and\" <tags> & more",
+      "severity": "Critical",
+      "description": "Summary with <b>, & and \"quotes\".\n\nFirst `<script>` paragraph, with a comma.\n\n- **one**\n- two\n",
+      "impact": "Impact.\n",
+      "mitigation": "1. Do\n2. Check\n",
+      "references": "- [CWE-89](https://cwe.mitre.org/data/definitions/89.html)\n- [A & B](https://example.org/?a=1&b=2)\n",
+      "cwe": 89,
+      "cwes": [
+        "CWE-89",
+        "CWE-943"
+      ],
+      "vuln_id_from_tool": "VX-SQLI-01",
+      "active": false,
+      "verified": false,
+      "tags": [
+        "vulnatrix",
+        "VX-SQLI-01",
+        "CWE-89",
+        "CWE-943",
+        "A05:2025"
+      ]
+    },
+    {
+      "title": "Minimal",
+      "severity": "Info",
+      "description": "Summary.\n\nText.",
+      "impact": "Text.",
+      "mitigation": "Text.",
+      "references": "- [CWE-862](https://cwe.mitre.org/data/definitions/862.html)\n",
+      "cwe": 862,
+      "cwes": [
+        "CWE-862"
+      ],
+      "vuln_id_from_tool": "VX-AUTHZ-01",
+      "active": false,
+      "verified": false,
+      "tags": [
+        "vulnatrix",
+        "VX-AUTHZ-01",
+        "CWE-862"
+      ]
+    }
+  ],
+  "name": "Vulnatrix",
+  "version": "1.2.3"
+}

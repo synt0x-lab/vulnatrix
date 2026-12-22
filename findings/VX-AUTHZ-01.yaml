@@ -1,0 +1,38 @@
+id: VX-AUTHZ-01
+title: Missing Authorization Check
+summary: The application performs a protected function without checking whether the signed-in user is allowed to use it. Users can call functions that are intended for other roles.
+description: |
+  The application knows which user sends a request, but does not check on the server whether this user may use the requested function. The function is often only hidden in the user interface: the menu entry is missing, but the endpoint behind it answers every request.
+
+  Typical cases are administrative endpoints that any signed-in user can call, new endpoints for which the check was forgotten, and checks that take place only in client-side code.
+
+  This finding covers access to functions by signed-in users. If a function can be used without any login, the missing control is the authentication. If a user may call the function but it returns or changes objects of other users, the cause is a missing check of the individual object.
+impact: |
+  An attacker with an ordinary user account can use the affected function although their role does not allow it. Depending on the function, this means access to confidential data, changes to data or settings, or the assignment of further privileges to their own account.
+
+  The attack usually needs no special tools: it is enough to know or guess the address and the parameters of the request. These are often visible in the client-side code or in the API documentation.
+remediation: |
+  Check the permission on the server for every request, before the function runs.
+
+  - Enforce the check in a central place, such as middleware or a policy layer, and not separately in each handler.
+  - Deny by default: a new endpoint without an explicit rule must not be reachable.
+  - Derive the role and the permissions from the server-side session or a verified token, never from values the client can change.
+  - Hiding a function in the user interface improves usability but does not protect it.
+
+  Cover the rules with automated tests that call every endpoint as each role and that expect a refusal where access is not intended.
+
+  To verify the fix, repeat the original request with the less privileged account. Check the other endpoints of the same area as well, because a forgotten check is rarely the only one.
+references:
+  - title: "CWE-862: Missing Authorization"
+    url: https://cwe.mitre.org/data/definitions/862.html
+  - title: OWASP Authorization Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
+  - title: "OWASP Top 10:2025 A01 Broken Access Control"
+    url: https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/
+cwe:
+  primary: 862
+  rationale: The check is absent, not wrong, which rules out CWE-863; the finding covers any function, so the more specific children of CWE-862 do not fit.
+owasp: ["A01:2025"]
+asvs: [v5.0.0-8.2.1, v5.0.0-8.3.1]
+review:
+  status: draft

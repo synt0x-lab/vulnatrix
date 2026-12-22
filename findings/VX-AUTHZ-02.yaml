@@ -1,0 +1,41 @@
+id: VX-AUTHZ-02
+title: Authorization Check Can Be Bypassed
+summary: The application checks whether a user may use a function, but the check does not cover every case or decides incorrectly. Users can avoid it and use functions that are not intended for their role.
+description: |
+  In contrast to a missing check, the application refuses the function in the normal case. With a modified request, however, it is performed. Typical causes are:
+
+  - The rule applies only to one HTTP method or one spelling of the address. A different method, a different use of upper and lower case, or an additional character in the path avoids it.
+  - A proxy or gateway checks the address, while the application behind it interprets the same address differently or takes it from a header.
+  - The role or permission is read from a value that the user can change, such as a cookie, a form field or a parameter.
+  - The rule itself is wrong, for example because it compares only a part of the role name or allows access if an error occurs.
+  - Only the first step of a process is checked, but not the steps that follow.
+impact: |
+  An attacker with an ordinary user account can use functions that are reserved for other roles. Depending on the function, they can read or change confidential data, change settings or extend their own permissions.
+
+  Because the function is refused in normal use, the error is easily overlooked in tests, and the operator relies on a protection that does not work reliably.
+remediation: |
+  Correct the affected rule, and make sure that the check cannot be separated from the function.
+
+  - Perform the check in the application, directly before the function runs, on the basis of the function that is actually called and not on the basis of the text of the address.
+  - Deny by default: methods, paths and roles for which there is no rule must be refused. An error during the check must also lead to a refusal.
+  - Read roles and permissions only from the server-side session, from a verified token or from the database.
+  - Check every step of a process that consists of several steps.
+  - If a proxy or gateway performs additional checks, it must interpret addresses in the same way as the application. Remove headers that override the address, such as `X-Original-URL`, from external requests.
+
+  To verify the fix, repeat the original request with the less privileged account. Then test the function with other HTTP methods, other spellings of the path and modified parameters. Add these cases to the automated tests.
+references:
+  - title: "CWE-863: Incorrect Authorization"
+    url: https://cwe.mitre.org/data/definitions/863.html
+  - title: OWASP Authorization Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
+  - title: OWASP Authorization Testing Automation Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Testing_Automation_Cheat_Sheet.html
+  - title: "OWASP Top 10:2025 A01 Broken Access Control"
+    url: https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/
+cwe:
+  primary: 863
+  rationale: A check exists but decides incorrectly, which rules out CWE-862. The finding covers several causes; the children of CWE-863 describe single ones, such as identifiers controlled by the user (CWE-639) or the spelling of the URL (CWE-647).
+owasp: ["A01:2025"]
+asvs: [v5.0.0-8.2.1, v5.0.0-8.3.1]
+review:
+  status: draft

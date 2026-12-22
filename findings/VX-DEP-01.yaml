@@ -1,0 +1,40 @@
+id: VX-DEP-01
+title: Component with Known Vulnerabilities
+summary: The application uses a third-party component in a version for which vulnerabilities have been published. Whether they can be exploited depends on how the application uses the component.
+description: |
+  Applications contain many components that were not developed for them, such as server software, frameworks and libraries, including JavaScript libraries that run in the browser. For the version in use of at least one component, a vulnerability is publicly known, and a corrected version is available.
+
+  Such components often become outdated unnoticed. They are included once, bring further components with them, and are not checked again as long as the application works.
+
+  A vulnerable version does not automatically make the application vulnerable. The affected function may not be used, or it may not be reachable for an attacker. Some vendors and Linux distributions also correct a vulnerability without changing the upstream version number.
+impact: |
+  The consequences depend on the individual vulnerability and range from the failure of a function to the execution of code on the server or in the browser of a user. They are described in the security advisory for the component.
+
+  Details of published vulnerabilities are available to everyone, sometimes together with ready-made programs that exploit them. An attacker then needs less knowledge and preparation.
+remediation: |
+  Update the affected component to a version in which the vulnerability is corrected.
+
+  - If an update is not possible immediately, check whether the vendor describes a workaround, and whether the affected function can be switched off. Set a date for the update.
+  - Keep an inventory of all components with their versions, including those that are brought in indirectly, for example as a software bill of materials (SBOM).
+  - Check the inventory automatically for new vulnerabilities, during the build and also for versions already in operation.
+  - Define how quickly updates must be installed. Give priority to vulnerabilities that are already being exploited; the catalog of the US agency CISA lists such cases.
+  - Remove components that are no longer needed.
+
+  To verify the fix, check the version that is actually delivered or running, not only the entry in the project file. For packages of a Linux distribution, compare the package version with the advisory of the distribution.
+references:
+  - title: "CWE-1395: Dependency on Vulnerable Third-Party Component"
+    url: https://cwe.mitre.org/data/definitions/1395.html
+  - title: OWASP Vulnerable Dependency Management Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Vulnerable_Dependency_Management_Cheat_Sheet.html
+  - title: CISA Known Exploited Vulnerabilities Catalog
+    url: https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+  - title: "OWASP Top 10:2025 A03 Software Supply Chain Failures"
+    url: https://top10.owasp.org/2025/A03_2025-Software_Supply_Chain_Failures/
+cwe:
+  primary: 1395
+  rationale: The weakness of the application is the use of the outdated component. The error inside the component has a CWE of its own, which differs from case to case and is named in its advisory.
+owasp: ["A03:2025"]
+asvs: [v5.0.0-15.1.1, v5.0.0-15.1.2, v5.0.0-15.2.1]
+gobreakx: [VA-DEP-01, VA-DEP-03]
+review:
+  status: draft

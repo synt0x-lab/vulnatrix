@@ -1,0 +1,37 @@
+id: VX-INFO-02
+title: Excessive Data in Responses
+summary: The application sends more data to the client than the function needs. Users can read confidential values in the response although the user interface does not show them.
+description: |
+  The server returns complete objects and leaves it to the client to display only a part of them. The other fields are not visible in the user interface, but anyone can read them in the response, for example with the developer tools of the browser.
+
+  A common cause is that a database record is converted directly into a response. Fields that are added to the record later then appear in the response automatically. Typical examples are internal notes, contact details of other users, permission settings and password hashes.
+
+  The user may call the function and may see the object itself. What is missing is the selection of the fields that are intended for this user.
+impact: |
+  An attacker who can call the function obtains the additional values without any special technique. The consequences depend on the content: personal data of other users can be disclosed, and internal values such as identifiers or tokens can make further attacks possible.
+
+  If the function returns lists, a few requests may be enough to collect the data of many users.
+remediation: |
+  Decide on the server, for each function, which fields the response contains.
+
+  - Define a separate response type with an explicit list of allowed fields, and do not convert database objects directly into a response.
+  - Where fields are intended only for certain roles, check the permission on the server for these fields.
+  - Never send values such as password hashes or secret keys to a client.
+  - Compare responses with the documented schema in automated tests, so that new fields do not appear unnoticed.
+
+  Hiding fields in the user interface is not sufficient, because the data has already been transmitted by then.
+
+  To verify the fix, inspect the complete response of the affected function with accounts of different roles. Check related functions as well, such as lists, search and export, because they often use the same objects.
+references:
+  - title: "CWE-201: Insertion of Sensitive Information Into Sent Data"
+    url: https://cwe.mitre.org/data/definitions/201.html
+  - title: "OWASP API Security Top 10 2023: API3 Broken Object Property Level Authorization"
+    url: https://api-security.owasp.org/editions/2023/en/0xa3-broken-object-property-level-authorization/
+  - title: "OWASP Top 10:2025 A01 Broken Access Control"
+    url: https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/
+cwe:
+  primary: 201
+owasp: ["A01:2025"]
+asvs: [v5.0.0-15.3.1, v5.0.0-8.2.3, v5.0.0-14.2.6]
+review:
+  status: draft

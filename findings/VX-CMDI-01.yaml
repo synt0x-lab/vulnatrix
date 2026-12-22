@@ -1,0 +1,44 @@
+id: VX-CMDI-01
+title: OS Command Injection
+summary: The application inserts input into a command of the operating system without separating it from the command. An attacker can run their own commands on the server.
+description: |
+  The application starts another program on the server, for example to convert a file, to create an archive or to test a network connection. For this, it assembles a command line from fixed text and input and passes it to the command interpreter (shell) of the operating system.
+
+  The shell gives certain characters a special meaning, for example `;`, `|`, `&` and line breaks. If the input contains such characters, the shell interprets the rest as a further command.
+
+  The weakness can be exploited even if the response does not show the output of the command. An attacker can then recognize the effect from the response time or from a connection that the server opens to an external system.
+impact: |
+  An attacker can run commands with the permissions of the operating system account under which the application runs. They can typically read and change the data and the source code of the application, use its credentials for databases and other services, and interrupt its operation.
+
+  The server can also serve as a starting point for attacks on other systems in the same network. How far this goes depends on the permissions of the account and on the isolation of the server.
+remediation: |
+  Avoid calling the operating system. For many tasks, the programming language or a library offers a function that needs no external program.
+
+  If an external program is necessary:
+
+  - Start it directly, without a shell, and pass each argument separately as an element of a list.
+  - Set the name of the program and its options in the code, never from input.
+  - Check each value against a narrow pattern or a list of permitted values.
+  - Make sure that a value cannot be interpreted as an option, for example by refusing values that begin with a hyphen. Many programs also accept `--` as the end of the options.
+
+  Removing or escaping individual special characters is error-prone, because the rules differ between shells and operating systems.
+
+  In addition, run the application with an account that has only the necessary permissions. This limits the damage but does not remove the weakness.
+
+  To verify the fix, repeat the original request, also with other special characters, with line breaks and with a command that causes a delay. The input must be rejected or treated as an ordinary value, and no additional command may run. Search the code for other places that start programs.
+references:
+  - title: "CWE-78: OS Command Injection"
+    url: https://cwe.mitre.org/data/definitions/78.html
+  - title: OWASP OS Command Injection Defense Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/OS_Command_Injection_Defense_Cheat_Sheet.html
+  - title: "OWASP Top 10:2025 A05 Injection"
+    url: https://top10.owasp.org/2025/A05_2025-Injection/
+cwe:
+  primary: 78
+owasp: ["A05:2025"]
+asvs: [v5.0.0-1.2.5]
+typicalCvss:
+  vector: CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N
+  rationale: Assumes an attacker with an ordinary user account and commands that run with the permissions of the application. Effects on other systems are not included, because they depend on the environment.
+review:
+  status: draft

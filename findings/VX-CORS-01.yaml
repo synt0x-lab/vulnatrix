@@ -1,0 +1,47 @@
+id: VX-CORS-01
+title: CORS Policy Trusts Arbitrary Origins
+summary: The application allows other websites to read its responses without restricting this to trusted ones. A website of an attacker can retrieve data with the session of a signed-in victim.
+description: |
+  Browsers normally prevent a website from reading responses of another website. With Cross-Origin Resource Sharing (CORS), an application can make exceptions. In the response header `Access-Control-Allow-Origin`, it names the origin that may read the response, and with `Access-Control-Allow-Credentials: true` it also permits this for requests with cookies.
+
+  The application grants this permission to origins that it should not trust. Common causes are:
+
+  - It copies the value of the `Origin` request header into the response without checking it.
+  - It checks the value incorrectly, for example only its beginning or its end, so that a similar domain of an attacker is accepted.
+  - It allows the origin `null`, which any website can produce.
+
+  The value `*` is suitable for public data. Browsers do not accept it for requests with cookies.
+impact: |
+  If a signed-in victim visits a page of the attacker, script on this page can call the application with the victim's session and read the responses. In this way, the attacker obtains data that only the victim may see. Tokens against request forgery can also be read, so that further actions in the victim's name become possible.
+
+  The attack requires that the browser sends the session cookie with requests from the other website. This is not the case with `SameSite=Lax` or `SameSite=Strict`, or if the browser blocks third-party cookies. The policy then mainly affects origins on the same site, such as another subdomain, and data that can be retrieved without a login but only from the victim's network.
+
+  Reading data with the victim's session also requires `Access-Control-Allow-Credentials: true`. If the application expects its token in a header set by its own script, a page of the attacker cannot use the session in this way.
+remediation: |
+  Allow access only for origins that need it.
+
+  - Compare the complete value of `Origin`, including scheme and port, with a fixed list of trusted origins. Set the CORS headers only if it matches exactly.
+  - Do not use patterns that check only part of the name, and never allow `null`. Use `*` only for public data.
+  - Set `Access-Control-Allow-Credentials` only if the other website really needs requests with cookies.
+  - Send `Vary: Origin` if the response depends on the origin, so that caches do not mix up the responses.
+  - Remove the CORS headers completely if no other website uses the interface.
+
+  CORS does not replace authentication and authorization. Requests outside a browser are not affected by it.
+
+  To verify the fix, send requests with a foreign origin, with a name that is similar to a trusted one, and with `null`. The response must not name any of these values in `Access-Control-Allow-Origin`. The value `*` is acceptable only for public data.
+references:
+  - title: "CWE-942: Permissive Cross-domain Security Policy with Untrusted Domains"
+    url: https://cwe.mitre.org/data/definitions/942.html
+  - title: "MDN: Cross-Origin Resource Sharing (CORS)"
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS
+  - title: OWASP HTML5 Security Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html
+  - title: "OWASP Top 10:2025 A02 Security Misconfiguration"
+    url: https://top10.owasp.org/2025/A02_2025-Security_Misconfiguration/
+cwe:
+  primary: 942
+owasp: ["A02:2025"]
+asvs: [v5.0.0-3.4.2]
+gobreakx: [VA-CORS-01]
+review:
+  status: draft

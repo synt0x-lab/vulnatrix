@@ -1,0 +1,40 @@
+id: VX-AUTH-11
+title: Authentication Bypass Through an Alternate Path
+summary: The application protects a function or an account with a login, but there is a second way to reach the same target that does not require the login or a part of it. An attacker can use this way to avoid the authentication.
+description: |
+  The regular way is protected as intended. The weakness is another path to the same function, data or account on which the check is missing or incomplete. Typical examples are:
+
+  - an older version of an API, or an interface for a mobile application, that is still in operation;
+  - a second factor that only the web login asks for, or whose page can be skipped by opening the next address directly;
+  - a service that relies on a gateway for the login but can also be reached directly;
+  - a request header that names the signed-in user and that is accepted although it did not come from the gateway.
+
+  The cause is usually that each path has its own check and that not all paths are known or maintained in the same way.
+impact: |
+  An attacker who knows the alternate path avoids the authentication or one of its steps. If the login is missing completely, no account is needed. If only the second factor is missing, a stolen or guessed password is sufficient again, although the operator relies on the additional protection.
+
+  The consequences depend on what can be reached in this way and range from access to individual functions to control over accounts of other users.
+remediation: |
+  Apply the same authentication to every path that leads to the function.
+
+  - Draw up a list of all ways to log in and of all interfaces, including old versions, mobile interfaces and administrative access. Switch off those that are no longer needed.
+  - Enforce the login in one shared place that no path can avoid.
+  - Record on the server which steps of the login have been completed, and create a full session only after the last one.
+  - Allow services behind a gateway to accept requests only from the gateway, and let them check its identity. The gateway must remove headers with user information that come from outside.
+
+  To verify the fix, call the function on every known path without a login and with an incomplete login, for example after the password but before the second factor. All of these requests must be refused.
+references:
+  - title: "CWE-288: Authentication Bypass Using an Alternate Path or Channel"
+    url: https://cwe.mitre.org/data/definitions/288.html
+  - title: OWASP Authentication Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+  - title: "OWASP API Security Top 10 2023: API9 Improper Inventory Management"
+    url: https://api-security.owasp.org/editions/2023/en/0xa9-improper-inventory-management/
+  - title: "OWASP Top 10:2025 A07 Authentication Failures"
+    url: https://top10.owasp.org/2025/A07_2025-Authentication_Failures/
+cwe:
+  primary: 288
+owasp: ["A07:2025"]
+asvs: [v5.0.0-6.1.3, v5.0.0-6.3.4, v5.0.0-4.1.3]
+review:
+  status: draft

@@ -1,0 +1,46 @@
+id: VX-CRYPT-01
+title: Outdated TLS Versions or Weak Cipher Suites
+summary: The server accepts encrypted connections with an outdated protocol version or with a weak cipher suite. For clients that use them, the protection of the transmitted data is reduced.
+description: |
+  TLS protects the connection between client and server. At the start of a connection, both sides agree on a protocol version and a cipher suite. The server accepts at least one option that is no longer considered secure:
+
+  - **Outdated versions:** SSL 2.0, SSL 3.0, TLS 1.0 and TLS 1.1. The IETF has formally deprecated all of them. They lack support for modern cipher suites.
+  - **Weak cipher suites:** suites without encryption or authentication, export suites, RC4, and suites with a 64-bit block size such as 3DES. Suites with static RSA key exchange are also discouraged because they offer no forward secrecy: whoever obtains the private key of the server later can decrypt recorded connections.
+
+  The server configuration decides which options are available. That the server also supports modern versions and suites does not remove the weak ones.
+impact: |
+  An attacker who can observe or change the network traffic between client and server may be able to decrypt parts of a connection or manipulate it, if the connection uses one of the weak options. Session cookies and login data would then be at risk.
+
+  Such attacks usually require a suitable position in the network and considerable effort. Current browsers no longer support TLS 1.0 and TLS 1.1 and prefer strong cipher suites. In practice, mainly outdated browsers and other old client software are affected.
+remediation: |
+  Allow only TLS 1.3 and TLS 1.2, and switch off all older versions.
+
+  - For TLS 1.2, allow only cipher suites with ephemeral key exchange (ECDHE) and authenticated encryption, that is AES-GCM or ChaCha20-Poly1305. The standard suites of TLS 1.3 need no such selection.
+  - Apply the settings wherever TLS connections end: load balancers, content delivery networks, gateways and additional ports.
+  - Before the change, check in the server logs whether clients still depend on the old options, and plan their replacement.
+  - If a client cannot use these cipher suites yet, allow another TLS 1.2 suite with ECDHE only as a temporary exception, limited to the affected host and with an end date. Do not make exceptions for the old protocol versions or for the suites listed as weak.
+  - Suites that combine ECDHE with CBC mode are not listed as weak above, but they are not the recommended final state either. They are suitable only for such an exception.
+  - Use a maintained template for the configuration, such as the Mozilla SSL Configuration Generator, and review it regularly.
+
+  To verify the fix, check every affected host and port with a TLS scanner such as testssl.sh. It must no longer find any of the old versions or of the cipher suites listed as weak. Other TLS 1.2 suites may appear only where an exception is documented.
+references:
+  - title: "CWE-327: Use of a Broken or Risky Cryptographic Algorithm"
+    url: https://cwe.mitre.org/data/definitions/327.html
+  - title: "RFC 9325: Recommendations for Secure Use of TLS and DTLS"
+    url: https://www.rfc-editor.org/info/rfc9325/
+  - title: "RFC 8996: Deprecating TLS 1.0 and TLS 1.1"
+    url: https://www.rfc-editor.org/info/rfc8996/
+  - title: OWASP Transport Layer Security Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html
+  - title: Mozilla SSL Configuration Generator
+    url: https://ssl-config.mozilla.org/
+  - title: "OWASP Top 10:2025 A04 Cryptographic Failures"
+    url: https://top10.owasp.org/2025/A04_2025-Cryptographic_Failures/
+cwe:
+  primary: 327
+  related: [326]
+  rationale: The finding covers outdated protocol versions as well as weak cipher suites. The children of CWE-327 describe hashes, RSA padding and own primitives, not the choice of a TLS version or suite.
+owasp: ["A04:2025"]
+asvs: [v5.0.0-12.1.1, v5.0.0-12.1.2]
+review:
+  status: draft

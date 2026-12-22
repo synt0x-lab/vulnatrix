@@ -1,0 +1,44 @@
+id: VX-NOSQL-01
+title: NoSQL Injection
+summary: The application passes input to a NoSQL database in such a way that it can change the meaning of the query. An attacker can bypass conditions and access data that is not intended for them.
+description: |
+  Many NoSQL databases receive queries as structured objects instead of text. If the application takes a value from the request without checking its type, an attacker can send an object with a query operator instead of a text. In MongoDB, for example, `{"$ne": ""}` means "not equal to an empty text", so that the condition is true for almost every record.
+
+  Such objects can be sent directly in JSON. Some frameworks also create them from parameters of the form `name[$ne]=`.
+
+  Another form occurs when the application assembles a query, or script that the database executes, from text and input. The input can then change the query or the script itself.
+impact: |
+  An attacker can read records that the query is supposed to exclude. If the query belongs to a function that changes or deletes data, more records than intended can be affected. If a login checks the password directly in the query, it may be possible to sign in without knowing the password.
+
+  With certain operators, hidden values can be determined step by step from differences in the response. If the database executes script from the input, the attacker can also overload it.
+
+  The consequences depend on the affected query and on the permissions of the database account.
+remediation: |
+  Make sure that input can only be a value in the query and never a part of its structure.
+
+  - Check the type of each value on the server before it is used in a query. Where a text is expected, reject objects and lists. A validation schema for the complete request is well suited for this.
+  - Build the query in the code with fixed field names and operators. Do not use an object from the request directly as a query or as a part of it.
+  - If users may choose fields or operators, for example for a search, map their choice to a fixed list.
+  - Do not assemble queries from text, and do not use operators that execute script, such as `$where` in MongoDB. Switch off the execution of script in the database if it is not needed.
+  - Check passwords in the application against the stored hash, not in the query.
+  - Give the database account only the permissions it needs.
+
+  Removing the character `$` from the input alone is not sufficient, because it does not check the type of the value and does not protect assembled queries.
+
+  To verify the fix, send objects with operators and lists instead of simple values, in JSON as well as in form parameters. They must be rejected or treated as plain text and must not change which records the query affects. If users may choose operators, only those on the list may have an effect.
+references:
+  - title: "CWE-943: Improper Neutralization of Special Elements in Data Query Logic"
+    url: https://cwe.mitre.org/data/definitions/943.html
+  - title: OWASP NoSQL Security Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/NoSQL_Security_Cheat_Sheet.html
+  - title: "OWASP Web Security Testing Guide: Testing for NoSQL Injection"
+    url: https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/07-Input_Validation_Testing/05.6-Testing_for_NoSQL_Injection/
+  - title: "OWASP Top 10:2025 A05 Injection"
+    url: https://top10.owasp.org/2025/A05_2025-Injection/
+cwe:
+  primary: 943
+  rationale: The children of CWE-943 describe specific query languages such as SQL (CWE-89), LDAP and XPath. There is none for NoSQL databases, so the general entry is the most accurate one.
+owasp: ["A05:2025"]
+asvs: [v5.0.0-1.2.4]
+review:
+  status: draft

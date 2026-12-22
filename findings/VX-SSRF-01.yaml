@@ -1,0 +1,42 @@
+id: VX-SSRF-01
+title: Server-Side Request Forgery (SSRF)
+summary: The server retrieves an address that a user can determine, without sufficiently restricting the destination. An attacker can make the server send requests to systems that they cannot reach themselves.
+description: |
+  Some functions make the server open a connection to an address from the request, for example to import a file from a URL, to create a link preview or to deliver notifications to an external system (webhooks). If the destination is not restricted, the user decides which system the server contacts.
+
+  The request then comes from the server and has its position in the network. Internal systems that accept connections from this server without further checks also answer requests sent in this way.
+
+  Simple checks of the address can often be avoided: through redirects, through different spellings of an IP address, or through a host name that points to an internal address at the time of the connection.
+impact: |
+  The consequences depend on which systems the server can reach and whether the attacker sees the response. An attacker may be able to:
+
+  - read data from internal services or trigger actions in them;
+  - retrieve temporary credentials from the metadata service of a cloud environment;
+  - find out which internal systems and ports exist, for which differences in the response time are often sufficient.
+
+  If the server is isolated from internal systems, the consequences are limited to requests to external destinations with the server as the apparent sender.
+remediation: |
+  Restrict the destinations in the application and in the network.
+
+  - If the function needs only certain destinations, allow exactly these: scheme, host name and port from a fixed list.
+  - If users must be able to enter any external address, resolve the host name on the server, reject all private, local and other internal addresses for IPv4 and IPv6, and use exactly the checked address for the connection. OWASP ASVS 5.0 asks for an allowlist. Use this option only if the function cannot work with one.
+  - Do not follow redirects, or check each new destination in the same way.
+  - Allow only the necessary schemes, normally `https`.
+  - Block connections from the server to internal systems that it does not need with a firewall. In cloud environments, use the version of the metadata service that requires a token.
+  - Do not return the unprocessed response or detailed connection errors to the user.
+
+  To verify the fix, use local and private addresses, the address of the metadata service, other spellings of these addresses, a host name that points to an internal address, and an external address that redirects to an internal one. The server must not open a connection to an internal system in any of these cases, unless this system is on the list of permitted destinations.
+references:
+  - title: "CWE-918: Server-Side Request Forgery (SSRF)"
+    url: https://cwe.mitre.org/data/definitions/918.html
+  - title: OWASP Server-Side Request Forgery Prevention Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html
+  - title: "OWASP Top 10:2025 A01 Broken Access Control"
+    url: https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/
+cwe:
+  primary: 918
+owasp: ["A01:2025"]
+asvs: [v5.0.0-1.3.6, v5.0.0-13.2.4, v5.0.0-13.2.5, v5.0.0-15.3.2]
+gobreakx: [VA-SSRF-01, VA-SSRF-02]
+review:
+  status: draft

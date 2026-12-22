@@ -1,0 +1,42 @@
+id: VX-AUTH-09
+title: Password Reset Link Built from the Host Header
+summary: The application takes the server name in password reset links from a header of the request. An attacker can request a reset for another user and make the link in the genuine e-mail point to a server of their own.
+description: |
+  To build the link in the e-mail, the application uses the `Host` header or a related header such as `X-Forwarded-Host`. These headers are part of the request, so the sender can set them to any value.
+
+  An attacker requests a new password for the account of a victim and enters the name of their own server in the header. The victim receives a genuine e-mail from the application, but the link in it leads to the attacker's server. If the link is opened, the secret token contained in it is sent there. The token itself can be created securely; the weakness lies only in the address.
+impact: |
+  With the token, the attacker can set a new password and take over the account of the victim, unless a second factor is also required.
+
+  The victim must open the link. The e-mail is genuine and comes from the expected sender, which makes this more likely. In some cases, a security program that checks links in e-mails automatically is enough to disclose the token.
+remediation: |
+  Do not build links in messages from data of the request.
+
+  - Set the address of the application in the configuration, and use only this value for links in e-mails.
+  - If the application is available under several names, compare the name with a fixed list and use only entries of this list.
+  - Configure the web server so that it rejects requests with unknown host names.
+  - Accept headers such as `X-Forwarded-Host` only from your own proxy, which must overwrite values that come from outside.
+
+  Check all other messages with links as well, for example for the confirmation of an e-mail address or for invitations.
+
+  To verify the fix, request a reset for a test account and change the `Host` header, and then `X-Forwarded-Host`, to a different name. The request must be rejected, or the link in the e-mail must contain the correct address.
+references:
+  - title: "CWE-640: Weak Password Recovery Mechanism for Forgotten Password"
+    url: https://cwe.mitre.org/data/definitions/640.html
+  - title: OWASP Forgot Password Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html
+  - title: "PortSwigger Web Security Academy: Password reset poisoning"
+    url: https://portswigger.net/web-security/host-header/exploiting/password-reset-poisoning
+  - title: "OWASP Top 10:2025 A07 Authentication Failures"
+    url: https://top10.owasp.org/2025/A07_2025-Authentication_Failures/
+cwe:
+  primary: 640
+  rationale: The error makes the mechanism for forgotten passwords insecure, which is the case MITRE reserves CWE-640 for. CWE has no more specific entry for links built from a request header.
+owasp: ["A07:2025"]
+asvs: [v5.0.0-6.4.3, v5.0.0-4.1.3]
+typicalCvss:
+  vector: CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:A/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N
+  rationale: Assumes an attacker without an account, a victim who opens the link in the genuine e-mail, and an account without a second factor that is then taken over completely. The attacker can choose the account of any user, privileged accounts included, which is why the impact on confidentiality and integrity is high.
+variantOf: VX-AUTH-08
+review:
+  status: draft

@@ -1,0 +1,43 @@
+id: VX-IDOR-01
+title: Access to Other Users' Data by Changing an Identifier (IDOR)
+summary: The application uses an identifier from the request to select a record, but does not check whether the record belongs to the caller. By changing the identifier, a user can reach data of other users.
+description: |
+  The request names the object it refers to, for example with a number in the URL, a field in a JSON body or a file name. The application loads this object without checking whether the signed-in user may access it. This is known as an insecure direct object reference (IDOR) or broken object level authorization (BOLA).
+
+  The user is allowed to call the function itself; what is missing is the check of the individual object. Reading, changing and deleting are separate operations, and each of them can be affected on its own. In applications that serve several customers, the same error can open the data of one customer to the users of another.
+
+  Identifiers that are hard to guess, such as random UUIDs, make the attack more difficult but do not remove the weakness. They appear in links, in log files and in responses of other functions.
+impact: |
+  An attacker with an ordinary user account can access objects of other users. Depending on the affected operation, they can read, change or delete them.
+
+  If the identifiers are consecutive numbers or can be collected elsewhere in the application, the requests can be automated. A single affected function can then expose all records of that type.
+remediation: |
+  Check on the server, for every access to an object, whether the caller may perform this operation on this object.
+
+  - Make the owner or the customer part of the query, for example by searching only among the records of the signed-in user, instead of loading the record by its identifier alone.
+  - Take the identity of the user from the server-side session or a verified token, never from a parameter of the request.
+  - Put the check in a shared place, such as the data access layer or a policy component, so that new functions cannot omit it.
+  - Answer requests for foreign and for non-existent objects in the same way, so that the response does not reveal which identifiers exist.
+
+  Random identifiers are useful as an additional measure but do not replace the check.
+
+  To verify the fix, repeat the original request with two accounts, each using the identifiers of the other. Test reading, changing and deleting separately. Add automated tests for these cases.
+references:
+  - title: "CWE-639: Authorization Bypass Through User-Controlled Key"
+    url: https://cwe.mitre.org/data/definitions/639.html
+  - title: OWASP Insecure Direct Object Reference Prevention Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html
+  - title: "OWASP API Security Top 10 2023: API1 Broken Object Level Authorization"
+    url: https://api-security.owasp.org/editions/2023/en/0xa1-broken-object-level-authorization/
+  - title: "OWASP Top 10:2025 A01 Broken Access Control"
+    url: https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/
+cwe:
+  primary: 639
+owasp: ["A01:2025"]
+asvs: [v5.0.0-8.2.2, v5.0.0-8.4.1]
+typicalCvss:
+  vector: CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N
+  rationale: Assumes a function that only reads, an attacker with an ordinary user account, and identifiers that can be enumerated, so that confidential data of all users is exposed.
+gobreakx: [VA-IDOR-01]
+review:
+  status: draft

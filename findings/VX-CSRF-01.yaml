@@ -1,0 +1,40 @@
+id: VX-CSRF-01
+title: Cross-Site Request Forgery (CSRF)
+summary: The application performs actions without checking whether the user triggered them deliberately. A website of an attacker can send requests in the name of a signed-in victim.
+description: |
+  The browser adds the session cookie to requests automatically, even if another website caused the request. If the application recognizes the user only by this cookie, it cannot distinguish a deliberate action from a request that another page has sent in the background.
+
+  Functions that change something are affected, such as changing an e-mail address, creating a user or making a payment. It is particularly easy if such a function can be called with a simple link, that is with the method `GET`.
+
+  Whether the browser sends the cookie depends on its `SameSite` attribute. With `Lax`, the cookie is still sent when the victim follows a link. With `None`, it is also sent with requests in the background, unless the browser blocks third-party cookies. If the attribute is missing, the behavior depends on the browser. Applications that expect a token in a header set by their own script instead of a cookie are generally not affected.
+impact: |
+  An attacker can cause a signed-in victim to perform the affected actions with their permissions and without noticing. If the victim has administrative permissions, this can affect the whole application.
+
+  The victim must visit a page prepared by the attacker or open a link while they are signed in. The attacker cannot read the response of the application. The consequences are therefore limited to what the action itself changes.
+remediation: |
+  Check on the server, for every request that changes something, that it comes from your own application.
+
+  - Use the CSRF protection of the framework, if there is one. It usually adds a random token to forms and requests and checks it on the server.
+  - Alternatively, evaluate the header `Sec-Fetch-Site`, which the browser sets and a website cannot forge. Accept only requests from your own origin. The value `same-site` also includes other subdomains. Use `Origin` as a fallback for browsers that do not send `Sec-Fetch-Site`. Define what happens if both are missing.
+  - Use `GET` only for requests that do not change anything.
+  - Set `SameSite=Lax` or `SameSite=Strict` on the session cookie as an additional measure. It is not sufficient on its own, for example against pages on another subdomain.
+
+  A cross-site scripting vulnerability in the application makes these measures ineffective and must be corrected separately.
+
+  To verify the fix, send the original request from a page on a different origin while signed in. The action must not be performed when the request comes from the other origin. If tokens are used, also send the request without a token, with an invalid token and with the token of another session. These requests must be refused as well.
+references:
+  - title: "CWE-352: Cross-Site Request Forgery (CSRF)"
+    url: https://cwe.mitre.org/data/definitions/352.html
+  - title: OWASP Cross-Site Request Forgery Prevention Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html
+  - title: "MDN: Sec-Fetch-Site"
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Sec-Fetch-Site
+  - title: "OWASP Top 10:2025 A01 Broken Access Control"
+    url: https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/
+cwe:
+  primary: 352
+owasp: ["A01:2025"]
+asvs: [v5.0.0-3.5.1, v5.0.0-3.5.2, v5.0.0-3.5.3, v5.0.0-3.3.2]
+gobreakx: [VA-CSRF-01]
+review:
+  status: draft

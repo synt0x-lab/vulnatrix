@@ -1,0 +1,49 @@
+id: VX-MISC-03
+title: Missing or Ineffective HTTP Security Headers
+summary: The application does not send at least one of the HTTP response headers that switch on protective functions of the browser, or sends it with a value that has no effect. This removes an additional layer of protection.
+description: |
+  With certain response headers, an application tells the browser to apply stricter rules to its pages. This finding covers the following headers. It applies if at least one of them is missing or has a value without protective effect:
+
+  - `Content-Security-Policy` (CSP) defines from which sources a page may load and run script and other content. A policy that allows any inline script or any source offers little protection.
+  - `X-Content-Type-Options: nosniff` stops the browser from guessing the type of a response and treating it as something other than declared.
+  - `Referrer-Policy` controls how much of the address of a page is sent to other websites. Without the header, current browsers send only the origin to other sites. A value such as `unsafe-url` also discloses the path and the parameters.
+
+  The headers are independent of each other: only the points about the affected headers are relevant.
+impact: |
+  A missing header is not a vulnerability that can be exploited on its own. Another weakness, however, can have greater consequences:
+
+  - Without an effective CSP, the browser does not restrict script that an attacker injects through cross-site scripting.
+  - Without `nosniff`, a browser may interpret a file, for example one uploaded by a user, as a type that can contain script.
+  - With a permissive referrer policy, confidential values in URLs can reach other websites.
+
+  How much this matters depends on which header is affected and on the content of the application.
+remediation: |
+  Set the affected headers centrally, for example in the web server, the gateway or a middleware, so that they are present on all responses, including error pages.
+
+  - `Content-Security-Policy`: allow script only through nonces or hashes, and set `object-src 'none'` and `base-uri 'none'`. Introduce the policy with `Content-Security-Policy-Report-Only` first, correct the reported violations, and then enforce it.
+  - `X-Content-Type-Options`: set `nosniff`, and make sure that every response declares its correct `Content-Type`.
+  - `Referrer-Policy`: set `strict-origin-when-cross-origin`, or `no-referrer` if no other website needs the information.
+
+  A CSP does not replace the correct encoding of output.
+
+  To verify the fix, inspect the response headers of several pages, API responses, static files and error pages. In the browser console, check that the CSP reports no violations during normal use.
+references:
+  - title: "CWE-693: Protection Mechanism Failure"
+    url: https://cwe.mitre.org/data/definitions/693.html
+  - title: OWASP HTTP Security Response Headers Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html
+  - title: OWASP Content Security Policy Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html
+  - title: "MDN: X-Content-Type-Options"
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Content-Type-Options
+  - title: "MDN: Referrer-Policy"
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Referrer-Policy
+  - title: "OWASP Top 10:2025 A02 Security Misconfiguration"
+    url: https://top10.owasp.org/2025/A02_2025-Security_Misconfiguration/
+cwe:
+  primary: 693
+  rationale: The finding covers independent browser protections that are not switched on. CWE 5.0 has no entry for a missing Content-Security-Policy, X-Content-Type-Options or Referrer-Policy header, so the general entry is the closest match.
+owasp: ["A02:2025", "A06:2025"]
+asvs: [v5.0.0-3.4.3, v5.0.0-3.4.4, v5.0.0-3.4.5]
+review:
+  status: draft

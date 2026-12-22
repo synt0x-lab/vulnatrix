@@ -1,0 +1,39 @@
+id: VX-AUTH-05
+title: Missing Multi-Factor Authentication
+summary: A password alone is sufficient for access that deserves stronger protection. Whoever learns the password of a user can sign in as that user.
+description: |
+  The application asks only for a user name and a password. It does not offer a second, independent factor, such as a passkey, a security key or a code from an authenticator app, or does not require it where this would be appropriate.
+
+  This is relevant above all for administrative accounts, for access to confidential data and for logins that can be reached from the internet. Passwords become known in many ways: through phishing, through malicious software, or because they are also used for another service that was compromised. The application cannot recognize any of this from a correct password.
+impact: |
+  An attacker with a valid password obtains the permissions of the affected user without having to overcome a further obstacle. For an administrative account, this can mean control over the whole application.
+
+  The weakness does not disclose passwords. It takes effect only when a password has been stolen or guessed.
+remediation: |
+  Introduce multi-factor authentication.
+
+  - Require it at least for administrative and other privileged accounts, and offer it to all other users. OWASP ASVS 5.0 requires it from level 2 for every user.
+  - Prefer methods that resist phishing, that is passkeys or security keys based on WebAuthn. Codes from an authenticator app are a common alternative but can be intercepted by a fake login page.
+  - Use text messages only as a fallback, because messages can be redirected. According to NIST SP 800-63B-4, e-mail must not be used as a second factor.
+  - Ask for the second factor on every way to log in, including APIs, and again before the settings of the second factor are changed.
+  - Limit the number of attempts to enter a code, and accept every code only once.
+  - Define a secure process for the loss of a factor, for example recovery codes that are issued during setup. A reset through e-mail alone would undo the protection.
+
+  If users sign in through a central identity provider, the second factor can be required there.
+
+  To verify the fix, sign in with a correct password but without the second factor, and call protected functions directly. Access must be refused on every way to log in.
+references:
+  - title: "CWE-308: Use of Single-factor Authentication"
+    url: https://cwe.mitre.org/data/definitions/308.html
+  - title: OWASP Multifactor Authentication Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html
+  - title: "NIST SP 800-63B-4: Authentication and Authenticator Management"
+    url: https://pages.nist.gov/800-63-4/sp800-63b.html
+  - title: "OWASP Top 10:2025 A07 Authentication Failures"
+    url: https://top10.owasp.org/2025/A07_2025-Authentication_Failures/
+cwe:
+  primary: 308
+owasp: ["A07:2025"]
+asvs: [v5.0.0-6.3.3, v5.0.0-6.6.1]
+review:
+  status: draft

@@ -1,0 +1,46 @@
+id: VX-TRAV-01
+title: Path Traversal
+summary: The application uses a value from the request to build the path of a file and does not check whether the result stays in the intended directory. An attacker can access other files on the server.
+description: |
+  A function that reads or writes files takes the file name or a part of the path from the request. If the value contains sequences such as `../` or an absolute path, the resulting path can point to a place outside the intended directory. The same applies to encoded forms of these sequences if the application decodes them after its check.
+
+  Functions for downloads, images, templates, language files and log files are often affected. File names inside an uploaded archive can also contain such sequences and take effect when the archive is unpacked.
+impact: |
+  If the function reads files, an attacker can obtain files that the application's operating system account may read. These can include configuration files with credentials, source code and data of other users. Such information often makes further attacks possible.
+
+  If the function writes or deletes files, the attacker can change data or impair the operation of the application. If they can overwrite a file that the server executes, they may be able to run their own code.
+
+  The permissions of the operating system account limit which files can be reached.
+remediation: |
+  If possible, do not use values from the request in file paths. Assign an identifier to each file and look up the path on the server.
+
+  If a name from the request is necessary:
+
+  - Allow only a file name without directory parts, and compare it with a list or a narrow pattern of permitted names.
+  - Let the system resolve the complete path, including symbolic links, and only then check that it lies inside the intended directory. Compare whole directory names, not only the beginning of the text.
+  - Use functions of the programming language that restrict access to one directory, if they are available.
+  - Check the names of the files in an archive in the same way when unpacking it.
+
+  Removing `../` from the input is not sufficient, because the sequence can be written in different ways.
+
+  In addition, run the application with an operating system account that can access only the necessary directories.
+
+  To verify the fix, repeat the original request, and also try absolute paths, backslashes and singly and doubly encoded sequences. None of these requests may read or change a file outside the intended directory.
+references:
+  - title: "CWE-22: Path Traversal"
+    url: https://cwe.mitre.org/data/definitions/22.html
+  - title: "OWASP: Path Traversal"
+    url: https://community.owasp.org/attacks/Path_Traversal
+  - title: "OWASP Top 10:2025 A01 Broken Access Control"
+    url: https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/
+cwe:
+  primary: 22
+  rationale: The finding covers relative as well as absolute paths, for which CWE has separate entries (CWE-23 and CWE-36). CWE-22 is the entry for both.
+owasp: ["A01:2025"]
+asvs: [v5.0.0-5.3.2, v5.0.0-5.3.3]
+typicalCvss:
+  vector: CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N
+  rationale: Assumes a function that only reads files, an attacker with an ordinary user account, and readable files with confidential content such as credentials.
+gobreakx: [VA-TRAV-01]
+review:
+  status: draft

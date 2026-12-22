@@ -1,0 +1,47 @@
+id: VX-XSS-01
+title: Stored Cross-Site Scripting (XSS)
+summary: The application stores user-controlled input and later includes it in a page without encoding it for its context. Script supplied by an attacker runs in the browser of every user who opens the page.
+description: |
+  In stored cross-site scripting, the application saves input such as a name, a comment or a file name and later writes it into a page in a way that lets the browser interpret it as markup or script. The victim does not have to follow a prepared link; opening the affected page is enough.
+
+  The error lies in the output. The same value can be harmless in one place and dangerous in another, because HTML text, attributes, URLs and script each need different encoding. Client-side code is affected too, if it inserts stored values through functions such as `innerHTML` or through a framework feature that switches off automatic escaping.
+
+  The page that shows the value may belong to a different part of the application than the one that accepts it, for example an administration interface.
+impact: |
+  The script runs in the origin of the application with the session of the victim. An attacker can:
+
+  - read what the victim can see in the application;
+  - perform actions in the victim's name;
+  - change the page, for example to show a false login form.
+
+  If the session cookie lacks the `HttpOnly` attribute, the script can also read it. The impact grows with the privileges of the users who open the affected page.
+remediation: |
+  Encode stored values at the point of output, for the context in which they appear. Use the automatic escaping of the template engine or framework, and do not switch it off for values that users can influence.
+
+  - In client-side code, insert text with `textContent` or an equivalent safe function.
+  - If users may enter formatted text, clean the resulting HTML with a maintained sanitizer and a small list of allowed elements and attributes.
+  - Allow only expected schemes such as `https` in links that users supply.
+  - Add a Content Security Policy that blocks inline script, as a second line of defense. It does not replace correct encoding.
+
+  Rejecting certain characters on input alone is not sufficient, because the input does not know its later context.
+
+  To verify the fix, store a value with markup characters and check every page that shows it: the characters must appear as text.
+references:
+  - title: "CWE-79: Cross-site Scripting"
+    url: https://cwe.mitre.org/data/definitions/79.html
+  - title: OWASP Cross Site Scripting Prevention Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html
+  - title: OWASP Content Security Policy Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html
+  - title: "OWASP Top 10:2025 A05 Injection"
+    url: https://top10.owasp.org/2025/A05_2025-Injection/
+cwe:
+  primary: 79
+owasp: ["A05:2025"]
+asvs: [v5.0.0-1.2.1, v5.0.0-1.2.2, v5.0.0-1.3.1, v5.0.0-3.2.2]
+typicalCvss:
+  vector: CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:P/VC:N/VI:N/VA:N/SC:L/SI:L/SA:N
+  rationale: Assumes an attacker with an ordinary user account and a victim who opens the affected page; the effect is limited to the victim's browser session.
+gobreakx: [VA-XSS-01, VA-XSS-02]
+review:
+  status: draft

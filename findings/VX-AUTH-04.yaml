@@ -1,0 +1,43 @@
+id: VX-AUTH-04
+title: Weak Password Policy
+summary: The application accepts passwords that are easy to guess. Accounts with such passwords can be taken over with little effort.
+description: |
+  The rules for new passwords do not reliably prevent weak passwords. This is the case if at least one of the following applies:
+
+  - The required minimum length is too short.
+  - Common passwords, passwords from known data breaches, or passwords derived from the name of the user or the service are accepted.
+  - The rules exist only in the user interface and are not checked on the server.
+
+  Rules that require certain types of characters do not solve the problem. Many users meet them with predictable patterns, such as a capital letter at the beginning and a number at the end. Current recommendations therefore rely on length and on a comparison with lists of known passwords.
+impact: |
+  An attacker who tries common passwords is more likely to succeed and then has the permissions of the affected user. If the stored password hashes are ever stolen, weak passwords can also be recovered from them more quickly.
+
+  The weakness has an effect only if users actually choose weak passwords. A limit on login attempts and a second factor make exploitation considerably harder.
+remediation: |
+  Check new passwords on the server according to the current recommendations of NIST and OWASP.
+
+  - Require at least 15 characters if the password is the only factor. With multi-factor authentication, at least 8 characters are acceptable. OWASP ASVS 5.0 accepts 8 characters as the minimum but strongly recommends 15.
+  - Reject passwords that appear in a list of common and compromised passwords or that contain the name of the user or the service. Explain the reason to the user.
+  - Allow long passwords of at least 64 characters, all characters including spaces, and pasting from a password manager. Never shorten a password silently. Take into account that some hash functions limit the length of the input, for example bcrypt.
+  - Do not require certain types of characters or regular changes. Require a change if there are signs that a password has been compromised.
+
+  Apply the rules at registration, when a password is changed and when it is reset. Existing passwords can be checked at the next login.
+
+  To verify the fix, try to set a password that is too short, a common one and one with the user name, both in the user interface and with a direct request to the server. All of them must be rejected.
+references:
+  - title: "CWE-521: Weak Password Requirements"
+    url: https://cwe.mitre.org/data/definitions/521.html
+  - title: "NIST SP 800-63B-4: Authentication and Authenticator Management"
+    url: https://pages.nist.gov/800-63-4/sp800-63b.html
+  - title: OWASP Authentication Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+  - title: OWASP Password Storage Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+  - title: "OWASP Top 10:2025 A07 Authentication Failures"
+    url: https://top10.owasp.org/2025/A07_2025-Authentication_Failures/
+cwe:
+  primary: 521
+owasp: ["A07:2025"]
+asvs: [v5.0.0-6.2.1, v5.0.0-6.2.4, v5.0.0-6.2.5, v5.0.0-6.2.9, v5.0.0-6.2.11, v5.0.0-6.2.12]
+review:
+  status: draft

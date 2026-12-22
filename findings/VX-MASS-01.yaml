@@ -1,0 +1,39 @@
+id: VX-MASS-01
+title: Mass Assignment of Protected Fields
+summary: The application transfers fields from the request into an internal object without restricting them to the intended ones. Users can change values that they are not supposed to control.
+description: |
+  Many frameworks can fill an object automatically from the fields of a request. If the application does not define which fields are allowed, it also accepts those that do not appear in the form. A user then only has to add another field to the request.
+
+  Fields such as the role, the owner, the status, a price or a confirmation flag are typically affected. Their names can often be guessed or can be seen in responses of the application, which frequently contain the complete object.
+
+  The user may call the function and may change the object itself. What is missing is the restriction to the fields that this user may change.
+impact: |
+  The consequences depend on the fields that can be changed. An attacker can, for example, give themselves additional permissions, assign an object to another account, or skip an approval.
+
+  If the role of the attacker's own account can be changed, this can lead to complete control over the application. If only fields without influence on security or business processes are affected, the attack has little practical effect.
+remediation: |
+  Define explicitly, for each function, which fields may be taken from the request.
+
+  - Use a separate input type that contains only these fields, and copy the values from it into the internal object. Do not fill database objects directly from the request.
+  - If the framework offers only a list of allowed fields, use that list. A list of forbidden fields is error-prone, because new fields are allowed automatically.
+  - Set values such as the owner, the role and the status on the server.
+  - If certain fields may be changed only by certain roles, check the permission for these fields.
+  - Reject requests with unknown fields, or ignore these fields and log them.
+
+  To verify the fix, add protected fields to the original request, both when creating and when changing an object, and then check the stored values. They must be unchanged. Repeat this for the other functions that accept the same type of object.
+references:
+  - title: "CWE-915: Improperly Controlled Modification of Dynamically-Determined Object Attributes"
+    url: https://cwe.mitre.org/data/definitions/915.html
+  - title: OWASP Mass Assignment Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html
+  - title: "OWASP API Security Top 10 2023: API3 Broken Object Property Level Authorization"
+    url: https://api-security.owasp.org/editions/2023/en/0xa3-broken-object-property-level-authorization/
+  - title: "OWASP Top 10:2025 A08 Software or Data Integrity Failures"
+    url: https://top10.owasp.org/2025/A08_2025-Software_or_Data_Integrity_Failures/
+cwe:
+  primary: 915
+owasp: ["A08:2025"]
+asvs: [v5.0.0-15.3.3, v5.0.0-8.2.3]
+gobreakx: [VA-MASS-01]
+review:
+  status: draft

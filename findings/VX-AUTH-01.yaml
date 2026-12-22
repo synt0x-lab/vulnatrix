@@ -1,0 +1,40 @@
+id: VX-AUTH-01
+title: User Enumeration
+summary: The application responds differently depending on whether a user account exists. An attacker can find out in this way which user names or e-mail addresses are registered.
+description: |
+  At least one function that can be used without a login reveals whether an account exists for a given user name or e-mail address. The login, the registration and the function for forgotten passwords are typically affected.
+
+  The difference can be obvious, for example the messages "unknown user" and "wrong password". It can also lie in the status code, in small deviations of the response or in the response time. The time differs, for example, if the application calculates the password hash only for existing accounts.
+impact: |
+  An attacker can check a list of names or addresses and obtain the accounts that actually exist. This information makes further attacks more targeted, such as password guessing or phishing messages to known users.
+
+  For some services, the fact that a person has an account is itself confidential. The disclosure then affects the privacy of the users directly.
+
+  If the user names are public anyway, the attacker gains little from this weakness.
+remediation: |
+  Make sure that the responses for existing and non-existing accounts do not differ in text, status code or structure.
+
+  - **Login:** use one message for all failed attempts, for example "User name or password is incorrect". Perform a password hash calculation for unknown accounts as well, so that the response takes a similar time.
+  - **Forgotten password:** always confirm that a message will be sent if an account exists. Send it in the background, so that the response time stays the same.
+  - **Registration:** if accounts are identified by an e-mail address, always show the same confirmation and send the further steps by e-mail. The owner of an existing account receives a notice instead.
+
+  If users choose a public user name, the registration has to report names that are already taken. In this case, and as an additional measure for the other functions, limit the number of requests.
+
+  To verify the fix, send requests for an existing and for a non-existing account to each of these functions, and compare the content, the status code, the headers and the response time over several attempts.
+references:
+  - title: "CWE-204: Observable Response Discrepancy"
+    url: https://cwe.mitre.org/data/definitions/204.html
+  - title: OWASP Authentication Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+  - title: OWASP Forgot Password Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html
+  - title: "OWASP Top 10:2025 A07 Authentication Failures"
+    url: https://top10.owasp.org/2025/A07_2025-Authentication_Failures/
+cwe:
+  primary: 204
+  related: [208]
+owasp: ["A07:2025"]
+asvs: [v5.0.0-6.3.8]
+gobreakx: [VA-AUTH-01]
+review:
+  status: draft

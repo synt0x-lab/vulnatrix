@@ -1,0 +1,35 @@
+id: VX-AUTH-02
+title: Session Fixation
+summary: The application keeps using the same session identifier after a login. An attacker who has given a victim a known identifier can use the victim's session as soon as the victim has signed in.
+description: |
+  Many applications create a session before the login, for example when the first page is opened. At the login, the session is linked to the user account. If the identifier stays the same, everyone who knew it before the login also has access to the signed-in session.
+
+  The attacker does not steal the identifier but chooses it. For this, they must be able to place it in the victim's browser, for example through a parameter in a link, a cookie set by another subdomain, a cross-site scripting vulnerability or a shared computer.
+impact: |
+  After the victim has signed in, the attacker can act in the application with the victim's permissions until the session ends. The password and the second factor are not needed for this, because the victim completes the login themselves.
+
+  The attack requires a way to set the identifier in the victim's browser, and the victim must then sign in with it. Whether such a way exists determines how practical the attack is.
+remediation: |
+  Create a new session identifier at every login, and make the old one invalid.
+
+  - Use the function of the framework that is intended for this, and check that it also ends the old session.
+  - Change the identifier whenever the permissions of the session change, for example after the second factor or when a user switches to an administrative role.
+  - Accept only identifiers that the server itself has created. An unknown value must not start a session under that value.
+  - Transfer the identifier only in a cookie, never in the URL.
+  - Use the name prefix `__Host-` for the cookie, so that other subdomains cannot set it.
+
+  To verify the fix, note the value of the session cookie before the login and compare it with the value after the login. The values must differ, and a request with the old value must not be treated as signed in. In addition, send a self-chosen value and check that the application does not adopt it.
+references:
+  - title: "CWE-384: Session Fixation"
+    url: https://cwe.mitre.org/data/definitions/384.html
+  - title: OWASP Session Management Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html
+  - title: "OWASP Top 10:2025 A07 Authentication Failures"
+    url: https://top10.owasp.org/2025/A07_2025-Authentication_Failures/
+cwe:
+  primary: 384
+owasp: ["A07:2025"]
+asvs: [v5.0.0-7.2.4, v5.0.0-3.3.3]
+gobreakx: [VA-AUTH-02]
+review:
+  status: draft

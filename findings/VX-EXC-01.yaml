@@ -1,0 +1,38 @@
+id: VX-EXC-01
+title: Error Messages Reveal Internal Details
+summary: When an error occurs, the application returns technical details to the caller, such as stack traces, database messages or file paths. An attacker can use them to prepare further attacks.
+description: |
+  If a request fails in a way the application does not handle, the response contains the original error message of the programming language, the framework or the database. Such messages are meant for developers. Depending on the component, they can show class and file names, SQL statements, table and column names, internal host names or versions of the software in use.
+
+  The messages can appear in HTML pages as well as in the error fields of an API response. Often an unexpected input is enough to cause them, for example a text where a number is expected or a value that is too long. A common reason is that a development or debug mode is active in production.
+impact: |
+  The messages usually give no direct access. They show an attacker how the application is built and thereby save time in further attacks. For example, detailed database errors make an existing SQL injection easier to exploit, and exact versions allow a targeted search for known vulnerabilities.
+
+  In individual cases the messages contain confidential values themselves, such as credentials in a connection string or data of other users. The finding is then more serious.
+remediation: |
+  Return a general error message to the caller and write the details only to a log on the server.
+
+  - Set up a central error handler that catches every error not handled elsewhere, in the application as well as in the web server or gateway in front of it.
+  - Give each error a random reference number that appears in both the response and the log. Support staff can then find the cause without details being shown.
+  - Switch off the development and debug modes of the framework in production.
+  - Handle expected errors, such as invalid input, separately and with messages written for the user.
+
+  Do not write passwords, tokens or other confidential values to the log.
+
+  To verify the fix, repeat the original request and send other invalid values: wrong types, very long texts, missing fields and malformed JSON. The responses must not contain any technical details.
+references:
+  - title: "CWE-209: Generation of Error Message Containing Sensitive Information"
+    url: https://cwe.mitre.org/data/definitions/209.html
+  - title: OWASP Error Handling Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html
+  - title: OWASP Logging Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html
+  - title: "OWASP Top 10:2025 A10 Mishandling of Exceptional Conditions"
+    url: https://top10.owasp.org/2025/A10_2025-Mishandling_of_Exceptional_Conditions/
+cwe:
+  primary: 209
+owasp: ["A10:2025"]
+asvs: [v5.0.0-16.5.1, v5.0.0-16.5.4, v5.0.0-13.4.2]
+gobreakx: [VA-EXC-02]
+review:
+  status: draft

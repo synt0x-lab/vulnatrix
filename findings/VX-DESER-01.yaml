@@ -1,0 +1,37 @@
+id: VX-DESER-01
+title: Deserialization of Untrusted Data
+summary: The application restores objects from data that an attacker can change. Depending on the format and the libraries in use, the attacker can change values inside the application or run their own code.
+description: |
+  Serialization converts an object of a program into a sequence of bytes or text so that it can be stored or transmitted. The reverse process is called deserialization. Some formats, in particular those built into programming languages, also contain the type of the objects. The sender of the data then decides which objects the application creates.
+
+  Creating or removing an object can trigger code that is already present in the application or in its libraries. An attacker can combine such steps into a chain with an effect that the developers did not intend.
+
+  The data can be found, for example, in cookies, hidden form fields, message queues, caches or uploaded files. Formats that are actually harmless, such as JSON or YAML, can be affected too if the library is configured to read type information from the data.
+impact: |
+  In the most serious case, an attacker can run their own code on the server with the permissions of the application. This requires that suitable classes are present in the application or its libraries, which is often the case with widely used frameworks.
+
+  Even without this possibility, an attacker may be able to change values in the restored objects, for example a user name or a role, or to overload the application with specially constructed data.
+remediation: |
+  Do not restore objects from data that can be changed outside the server.
+
+  - Use a pure data format such as JSON, without type information, and copy the values into a fixed, simple type. Check them like any other input.
+  - Do not send objects to the client that the server needs only for itself. Store them on the server, and send only a random identifier.
+  - If the format cannot be replaced immediately, restrict the permitted types to a short list, provided that the library supports this reliably. Formats whose documentation declares them unsafe for untrusted data must not be used for such data at all.
+  - If the data comes from the application itself, protect it with a signature or a message authentication code, and check this before the deserialization. This is effective only as long as the key remains secret.
+  - Keep the libraries up to date, and remove those that are not needed.
+
+  To verify the fix, send changed data and data with a type that is not intended. The application must reject it or read it only as simple values, and must not create an object of the foreign type. If a signature is used, data with a missing or wrong signature must be rejected before it is processed.
+references:
+  - title: "CWE-502: Deserialization of Untrusted Data"
+    url: https://cwe.mitre.org/data/definitions/502.html
+  - title: OWASP Deserialization Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Deserialization_Cheat_Sheet.html
+  - title: "OWASP Top 10:2025 A08 Software or Data Integrity Failures"
+    url: https://top10.owasp.org/2025/A08_2025-Software_or_Data_Integrity_Failures/
+cwe:
+  primary: 502
+owasp: ["A08:2025"]
+asvs: [v5.0.0-1.5.2]
+gobreakx: [VA-DESER-01]
+review:
+  status: draft

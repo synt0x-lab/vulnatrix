@@ -1,0 +1,43 @@
+id: VX-CRYPT-02
+title: HTTPS Not Enforced
+summary: The application does not ensure that browsers and other clients use only encrypted connections. An attacker with access to the network traffic may be able to read or change transmitted data.
+description: |
+  At least one of the following applies:
+
+  - The application or a part of it can be used over unencrypted HTTP.
+  - The response header `Strict-Transport-Security` (HSTS) is missing or is valid only for a very short time.
+
+  HSTS tells the browser to use only HTTPS for this application in the future. Without this header, a browser may send the first request over HTTP, for example if a user enters the address without `https://` or follows an old link. A redirect to HTTPS then comes too late to protect this first request, because an attacker can intercept it.
+impact: |
+  An attacker who can observe or change the network traffic, for example in a public wireless network, can read the unencrypted part of the communication. If login data or session cookies without the `Secure` attribute are among it, they can take over the session of the victim.
+
+  If only HSTS is missing and everything else is encrypted, the attacker must intercept the first unencrypted request and keep the victim on the unencrypted connection. This requires a suitable position in the network at the right moment. Some current browsers try HTTPS first or warn before an unencrypted connection, which makes the attack more difficult.
+remediation: |
+  Offer the application only over HTTPS, and tell browsers so.
+
+  - Redirect requests for web pages from HTTP to HTTPS. For APIs, reject unencrypted requests instead of redirecting them. Otherwise, a wrongly configured client goes unnoticed while it transmits data without encryption.
+  - Send `Strict-Transport-Security` with a validity (`max-age`) of at least one year on all HTTPS responses. Begin with a short period, and increase it when everything works.
+  - Add `includeSubDomains` as soon as all subdomains can be reached over HTTPS.
+  - Consider adding the domain to the preload list of the browsers, so that the first request is protected as well. An entry is difficult to undo.
+  - Set the `Secure` attribute on all cookies, and change links and embedded content to `https`.
+
+  To verify the fix, call the application over HTTP: a web page must only redirect, and an API must refuse the request. It is also correct if no connection over HTTP is possible at all. Check that the HSTS header is present on HTTPS responses of all host names, including error pages and redirects.
+references:
+  - title: "CWE-319: Cleartext Transmission of Sensitive Information"
+    url: https://cwe.mitre.org/data/definitions/319.html
+  - title: OWASP HTTP Strict Transport Security Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Strict_Transport_Security_Cheat_Sheet.html
+  - title: "MDN: Strict-Transport-Security"
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security
+  - title: "RFC 6797: HTTP Strict Transport Security (HSTS)"
+    url: https://www.rfc-editor.org/info/rfc6797/
+  - title: "OWASP Top 10:2025 A04 Cryptographic Failures"
+    url: https://top10.owasp.org/2025/A04_2025-Cryptographic_Failures/
+cwe:
+  primary: 319
+  related: [1428]
+  rationale: CWE-319 fits if data is actually transmitted without encryption. If only the HSTS header is missing, use CWE-1428 instead, because the application then only fails to enforce HTTPS.
+owasp: ["A04:2025"]
+asvs: [v5.0.0-3.4.1, v5.0.0-4.1.2, v5.0.0-12.2.1]
+review:
+  status: draft

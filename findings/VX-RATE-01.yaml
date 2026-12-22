@@ -1,0 +1,45 @@
+id: VX-RATE-01
+title: Missing Rate Limiting
+summary: The application does not limit how often a function can be called. An attacker can misuse the function by calling it automatically in large numbers.
+description: |
+  The affected function can be called any number of times in a short period. A single call is permitted and harmless; the harm results from the repetition.
+
+  Typical examples are functions that send e-mails or text messages, searches and exports that return data page by page, the entry of voucher codes, and operations that need a lot of computing time or call a paid external service.
+
+  This finding does not concern the guessing of passwords and login codes, which needs protective measures of its own.
+impact: |
+  The consequences depend on the function. An attacker can, for example:
+
+  - send large numbers of messages to other people in the name of the operator;
+  - cause costs for text messages or external services;
+  - collect large amounts of data automatically;
+  - try out voucher codes or other short codes;
+  - slow the application down for other users.
+remediation: |
+  Limit the number of calls on the server according to what normal use of the function requires.
+
+  - Count calls per user account. For functions without a login, count per source and also per target, for example per telephone number or e-mail address that receives messages.
+  - Set an overall limit for functions that cause costs, and raise an alert when it is reached.
+  - Count in a place that all instances of the application share.
+  - Reject further calls with the status code 429 (Too Many Requests), and state when the next attempt is possible.
+  - If the IP address is used, take it from a trusted source. Headers such as `X-Forwarded-For` can be forged by the client unless your own proxy sets them.
+
+  Limit the amount of data per call as well, because otherwise a few calls are enough for large exports.
+
+  To verify the fix, call the function more often than permitted with one account, and check that further calls are rejected and have no effect. Check that changing a header, a parameter or the session does not reset the counter.
+references:
+  - title: "CWE-799: Improper Control of Interaction Frequency"
+    url: https://cwe.mitre.org/data/definitions/799.html
+  - title: "OWASP API Security Top 10 2023: API4 Unrestricted Resource Consumption"
+    url: https://api-security.owasp.org/editions/2023/en/0xa4-unrestricted-resource-consumption/
+  - title: OWASP Denial of Service Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Denial_of_Service_Cheat_Sheet.html
+  - title: "OWASP Top 10:2025 A06 Insecure Design"
+    url: https://top10.owasp.org/2025/A06_2025-Insecure_Design/
+cwe:
+  primary: 799
+  rationale: The missing limit concerns any repeated call. The children of CWE-799 cover only failed logins (CWE-307) and actions that may take place once (CWE-837).
+owasp: ["A06:2025"]
+asvs: [v5.0.0-2.4.1, v5.0.0-15.3.4]
+review:
+  status: draft

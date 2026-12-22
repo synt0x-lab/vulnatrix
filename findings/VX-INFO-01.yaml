@@ -1,0 +1,38 @@
+id: VX-INFO-01
+title: Software Version Disclosure
+summary: The application discloses which software it uses and in which version. An attacker can use this information to search specifically for known vulnerabilities.
+description: |
+  Responses of the application contain the name and the exact version of server software, frameworks or other components. Typical places are the response headers `Server` and `X-Powered-By`, comments and `generator` entries in HTML pages, and default pages of the web server.
+
+  Users do not need this information. It is usually sent because the software does so by default.
+
+  The disclosure alone does not mean that the software in use is vulnerable.
+impact: |
+  The information does not allow an attack by itself. It saves an attacker time: they can compare the version with public lists of vulnerabilities and select suitable attacks. If a new vulnerability becomes known, systems with the affected version are easier to find, because search engines for internet-connected devices record such information.
+
+  Without the version, attacks are still possible. Automated attacks are often tried without checking the version first.
+remediation: |
+  Remove version information from all responses that users outside the operating team can see.
+
+  - Configure the web server, the framework and any proxy in front of them so that headers such as `Server` contain no version, and switch off headers such as `X-Powered-By`.
+  - Replace the default pages and default error pages of the server software with your own.
+  - Remove version information from HTML comments and `generator` entries.
+
+  This measure does not replace updates. Keep an inventory of the software in use and install security updates promptly.
+
+  To verify the fix, inspect the headers and the content of normal pages, error pages, redirects and static files. Different components may answer these requests.
+references:
+  - title: "CWE-497: Exposure of Sensitive System Information to an Unauthorized Control Sphere"
+    url: https://cwe.mitre.org/data/definitions/497.html
+  - title: OWASP HTTP Security Response Headers Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html
+  - title: "OWASP Web Security Testing Guide 4.2: Fingerprint Web Server"
+    url: https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/01-Information_Gathering/02-Fingerprint_Web_Server/
+  - title: "OWASP Top 10:2025 A01 Broken Access Control"
+    url: https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/
+cwe:
+  primary: 497
+owasp: ["A01:2025"]
+asvs: [v5.0.0-13.4.6]
+review:
+  status: draft

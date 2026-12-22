@@ -1,0 +1,52 @@
+# Task runner (https://taskfile.dev). Run `task` to list tasks.
+version: "3"
+
+tasks:
+  default:
+    silent: true
+    cmds:
+      - task --list
+
+  lint:
+    desc: Lint the code
+    cmds:
+      - golangci-lint run ./...
+      - go mod tidy -diff
+
+  test:
+    desc: Run all tests
+    cmds:
+      - go test ./...
+
+  validate:
+    desc: Validate the findings
+    cmds:
+      - go run ./cmd/vulnatrix validate
+
+  links:
+    desc: Check that the references of the findings still answer (uses the network)
+    cmds:
+      - go run ./cmd/vulnatrix links
+
+  build:
+    desc: Build the canonical dataset and the exports without a severity into dist/
+    cmds:
+      - go run ./cmd/vulnatrix build
+      - for: [sarif, sysreptor, pwndoc]
+        cmd: go run ./cmd/vulnatrix export --format {{.ITEM}}
+
+  contract:images:
+    desc: Get the tools that the exports are tested with (Docker, about 9 GB)
+    cmds:
+      - tools/contract/images.sh
+
+  contract:
+    desc: Import the exports in dist/ with the importers of the target tools (Docker)
+    deps: [build]
+    cmds:
+      # A made-up rating, for the test only.
+      - go run ./cmd/vulnatrix export --format ghostwriter --severity-default medium
+      - go run ./cmd/vulnatrix export --format defectdojo --severity-default medium
+      - go run ./cmd/vulnatrix export --format sysreptor --include-typical-cvss --out dist/contract/sysreptor-cvss.tar.gz
+      - go run ./cmd/vulnatrix export --format pwndoc --include-typical-cvss --out dist/contract/pwndoc-cvss.json
+      - tools/contract/run.sh

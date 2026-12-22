@@ -1,0 +1,40 @@
+id: VX-UPLOAD-01
+title: Unrestricted File Upload
+summary: The application accepts uploaded files without sufficiently checking their type. An attacker can store files that are executed on the server or cause harm to other users.
+description: |
+  The application does not reliably restrict which files users can upload, or it relies on information that the sender can choose freely. This includes the file name, the declared content type and checks that take place only in the browser.
+
+  How dangerous this is depends on what happens to the file afterwards:
+
+  - If the file is stored in a directory in which the web server executes scripts, the server may run it as a program.
+  - If the application delivers the file under its own address, types such as HTML or SVG can contain script that runs in the browser of other users.
+  - If other users download the file, it can contain malicious software.
+  - If the server processes the file, for example to create a preview image, a manipulated file can exploit an error in the software used for this.
+impact: |
+  In the most serious case, an attacker can run their own code on the server and gain control over the application and its data. This requires that the server executes the uploaded file.
+
+  If the file is only delivered, the attack is directed at other users: script in the file can act with their session, or they receive a harmful file from a source they trust.
+remediation: |
+  Accept only the files that the function needs, and store them in such a way that they are never executed.
+
+  - Check the file extension against a short list of allowed types on the server, and check that the content matches the type. Do not trust the content type declared by the sender.
+  - Store files outside the directories of the web server or in a separate storage service, under a name created by the application.
+  - Deliver uploaded files from a separate domain if possible. Set the correct `Content-Type`, `X-Content-Type-Options: nosniff`, and `Content-Disposition: attachment` for all types that do not have to be displayed in the browser.
+  - Limit the size and the number of files. For archives, also check the size and the number of the files they contain before unpacking them.
+  - Convert images into a new file on the server where possible, and keep the software that processes files up to date.
+  - Have files that other users can download checked by a malware scanner.
+
+  To verify the fix, upload files with a disallowed extension and with content that does not match the extension. They must be rejected. Also try a double extension and a false content type: the application must either reject the file or store it under a safe name and deliver it with the correct type. Check for an accepted file that the server does not execute it and delivers it with the intended headers.
+references:
+  - title: "CWE-434: Unrestricted Upload of File with Dangerous Type"
+    url: https://cwe.mitre.org/data/definitions/434.html
+  - title: OWASP File Upload Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html
+  - title: "OWASP Top 10:2025 A06 Insecure Design"
+    url: https://top10.owasp.org/2025/A06_2025-Insecure_Design/
+cwe:
+  primary: 434
+owasp: ["A06:2025"]
+asvs: [v5.0.0-5.2.1, v5.0.0-5.2.2, v5.0.0-5.2.3, v5.0.0-5.3.1, v5.0.0-5.3.2, v5.0.0-5.4.3]
+review:
+  status: draft

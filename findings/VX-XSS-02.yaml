@@ -1,0 +1,46 @@
+id: VX-XSS-02
+title: Reflected Cross-Site Scripting (XSS)
+summary: The application includes a value from the request in its response without encoding it for its context. If a victim opens a link prepared by an attacker, script of the attacker runs in the victim's browser.
+description: |
+  In reflected cross-site scripting, the server writes a value from the current request, such as a search term or a parameter shown in an error message, directly into the page it returns. If the value is not encoded for the place where it appears, the browser interprets it as markup or script.
+
+  The value is not stored. The attacker therefore has to make the victim send the prepared request, usually through a link in a message or on another website. Requests with the method `POST` can be affected too, because another website can submit a form to the application.
+
+  The error lies in the output: HTML text, attributes, URLs and script each need different encoding.
+impact: |
+  The script runs in the origin of the application, with the session of a victim who is signed in. An attacker can:
+
+  - read what the victim can see in the application;
+  - perform actions in the victim's name;
+  - change the page, for example to show a false login form.
+
+  If the session cookie lacks the `HttpOnly` attribute, the script can also read it. Each attack reaches only victims who open the prepared link or page. A Content Security Policy can make exploitation harder.
+remediation: |
+  Encode every value from the request at the point of output, for the context in which it appears. Use the automatic escaping of the template engine or framework, and do not switch it off for values from the request.
+
+  - Do not insert request values into script blocks. Pass them in an encoded data attribute or as JSON that is encoded for use in HTML.
+  - Allow only expected schemes such as `https` where a value becomes a link target.
+  - Send responses that are not HTML with their correct content type, for example `application/json`, so that the browser does not display them as a page.
+  - Add a Content Security Policy that blocks inline script, as a second line of defense. It does not replace correct encoding.
+
+  Filters for certain words or characters on input are not sufficient, because they can often be bypassed.
+
+  To verify the fix, repeat the original request and check in the source of the response that markup characters are encoded. Check the other parameters of the page and its error messages as well.
+references:
+  - title: "CWE-79: Cross-site Scripting"
+    url: https://cwe.mitre.org/data/definitions/79.html
+  - title: OWASP Cross Site Scripting Prevention Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html
+  - title: OWASP Content Security Policy Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html
+  - title: "OWASP Top 10:2025 A05 Injection"
+    url: https://top10.owasp.org/2025/A05_2025-Injection/
+cwe:
+  primary: 79
+owasp: ["A05:2025"]
+asvs: [v5.0.0-1.2.1, v5.0.0-1.2.2, v5.0.0-1.2.3]
+typicalCvss:
+  vector: CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:A/VC:N/VI:N/VA:N/SC:L/SI:L/SA:N
+  rationale: Assumes an attacker without an account and a victim who opens a prepared link; the effect is limited to the victim's browser session.
+review:
+  status: draft

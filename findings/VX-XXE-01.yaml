@@ -1,0 +1,38 @@
+id: VX-XXE-01
+title: XML External Entity (XXE) Processing
+summary: The application processes XML documents and follows references to external content that they contain. An attacker can read files on the server or make the server send requests to other systems.
+description: |
+  An XML document can define its own abbreviations (entities) at its beginning, in the document type definition (DTD). An external entity refers to a file or an address. If the XML parser resolves it, the parser inserts the content of this file or the response from this address into the document.
+
+  Whether this happens depends on the parser and its settings. Many current parsers do not resolve external entities by default, others do.
+
+  XML is not always recognizable at first sight. Office documents, SVG images, SOAP interfaces and SAML logins also use it.
+impact: |
+  An attacker can obtain files that the application's operating system account may read, for example configuration files with credentials. They can also make the server send requests to internal systems that they cannot reach themselves.
+
+  If the content does not appear in the response, it can sometimes be transmitted to a server of the attacker or be read from error messages. How much of a file can be read depends on the parser and on the content of the file.
+remediation: |
+  Configure the XML parser so that it does not process document type definitions. This is the safest setting, because it excludes all types of external and nested entities.
+
+  - If document type definitions are necessary, switch off external general entities, external parameter entities and the loading of external DTDs, and limit the expansion of entities.
+  - Keep XInclude switched off, and also restrict external access during schema validation and in XSLT transformations.
+  - Apply the settings to every parser in the application, including those in libraries for office documents, images and SAML. Put the creation of parsers in one shared place.
+  - Keep the XML libraries up to date.
+  - Use a simpler format such as JSON for new interfaces.
+
+  The OWASP cheat sheet lists the necessary settings for common parsers.
+
+  To verify the fix, send a document with an external entity that refers to a file, and another that refers to a server under your control. Test parameter entities as well. The application must reject the document or leave the entity unresolved: the content of the file must not appear, and the server must not open a connection.
+references:
+  - title: "CWE-611: Improper Restriction of XML External Entity Reference"
+    url: https://cwe.mitre.org/data/definitions/611.html
+  - title: OWASP XML External Entity Prevention Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/XML_External_Entity_Prevention_Cheat_Sheet.html
+  - title: "OWASP Top 10:2025 A02 Security Misconfiguration"
+    url: https://top10.owasp.org/2025/A02_2025-Security_Misconfiguration/
+cwe:
+  primary: 611
+owasp: ["A02:2025"]
+asvs: [v5.0.0-1.5.1]
+review:
+  status: draft

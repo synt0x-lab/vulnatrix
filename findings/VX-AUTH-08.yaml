@@ -1,0 +1,45 @@
+id: VX-AUTH-08
+title: Weak Password Reset Process
+summary: The process for resetting a forgotten password does not reliably ensure that only the owner of the account can complete it. An attacker may be able to set a new password for an account that belongs to someone else.
+description: |
+  Whoever completes the reset process gains access to the account without knowing the old password. The process must therefore be as secure as the login itself. The application does not meet this requirement in at least one of the following points:
+
+  - The link or code can be guessed because it is too short, follows a pattern or was not created with a secure random number generator.
+  - The number of attempts to enter a code is not limited.
+  - The link or code can be used more than once or remains valid for too long.
+  - The server does not check whether the link or code belongs to the account whose password is being changed.
+  - Security questions are sufficient to set a new password.
+impact: |
+  An attacker can take over accounts of other users, depending on the weakness either any account or only accounts for which they obtain an old link. They then have the permissions of the affected user, and the owner can no longer sign in with the old password.
+
+  Links that remain valid can be found later, for example in a mailbox to which someone else has gained access, or in the browser history. If the reset also bypasses the second factor, that protection is lost as well.
+remediation: |
+  Treat the link or code like a temporary password.
+
+  - Create it with a cryptographically secure random number generator. For links, use at least 128 bits of randomness. For codes that users type in, use at least six digits and allow only a few attempts.
+  - Make it valid for one use and a short time. NIST SP 800-63B-4 allows at most 24 hours for delivery by e-mail and 10 minutes for text messages; shorter times are preferable. OWASP ASVS 5.0 sets a maximum of 10 minutes for out-of-band authentication codes. It does not state explicitly whether this includes reset links.
+  - Link it on the server to one account, and take the account from this link, never from a parameter of the request. Store only a hash of it.
+  - Make all older links and codes for the account invalid when a new one is requested or the password has been changed.
+  - Continue to ask for the second factor where one has been set up, and do not use security questions.
+  - After the change, notify the owner, and end the other sessions of the account.
+
+  Do not change the account before the new password has been set. Otherwise anyone could lock out other users by requesting a reset.
+
+  To verify the fix, request several links or codes for test accounts and check them for patterns. Try to use one twice, after its expiry, and for a different account. All of these attempts must fail.
+references:
+  - title: "CWE-640: Weak Password Recovery Mechanism for Forgotten Password"
+    url: https://cwe.mitre.org/data/definitions/640.html
+  - title: OWASP Forgot Password Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html
+  - title: "NIST SP 800-63B-4: Authentication and Authenticator Management"
+    url: https://pages.nist.gov/800-63-4/sp800-63b.html
+  - title: "OWASP Top 10:2025 A07 Authentication Failures"
+    url: https://top10.owasp.org/2025/A07_2025-Authentication_Failures/
+cwe:
+  primary: 640
+  rationale: The finding is about the mechanism for forgotten passwords itself, which is the case MITRE reserves CWE-640 for. It covers several errors of this mechanism, so an entry for a single one, such as CWE-338 for predictable tokens, would be too narrow.
+owasp: ["A07:2025"]
+asvs: [v5.0.0-6.4.2, v5.0.0-6.4.3, v5.0.0-6.5.1, v5.0.0-11.5.1]
+gobreakx: [VA-CRYPT-02]
+review:
+  status: draft

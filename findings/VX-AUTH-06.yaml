@@ -1,0 +1,37 @@
+id: VX-AUTH-06
+title: Insufficient Session Invalidation
+summary: The server continues to accept a session after an event that should have ended it, such as a logout or a password change. An attacker who has obtained the session can go on using it.
+description: |
+  A session must end on the server when the user logs out. When the password is changed or the account is disabled, sessions that already exist elsewhere must not simply continue. The application does not ensure this for at least one of these events.
+
+  After a logout, for example, only the cookie in the browser is deleted, while the server still accepts its value. This is common with self-contained tokens such as JSON Web Tokens (JWT): the server checks only the signature and the expiry date and does not know that the user has logged out.
+impact: |
+  The weakness matters if an attacker has already obtained a session identifier or token, for example through another vulnerability, from a log file or on a shared computer. They can then continue to act as the victim although the victim believes the session has ended.
+
+  If sessions survive a password change, the victim loses the most obvious means of locking out an attacker. If they survive the disabling of an account, a former user keeps their access. The access ends only when the session expires.
+remediation: |
+  End sessions on the server, not only in the browser.
+
+  - **Logout:** invalidate the session on the server and delete the cookie.
+  - **Password change or reset, and changes to the second factor:** end all other sessions of the user. OWASP ASVS 5.0 requires at least that the user is offered this option.
+  - **Disabled or deleted account:** end all of its sessions immediately.
+  - Give users an overview of their active sessions in which they can end individual ones.
+
+  For self-contained tokens, the server needs additional information, for example a list of revoked tokens or, for each user, the time before which issued tokens are invalid. Refresh tokens must be revoked as well. A short validity period reduces the consequences but does not end the session at logout.
+
+  To verify the fix, save a session cookie or token, trigger each of the events, and then send a request with the saved value. The server must refuse it. For the password change, use a second browser that was already signed in.
+references:
+  - title: "CWE-1464: Improper Session Invalidation"
+    url: https://cwe.mitre.org/data/definitions/1464.html
+  - title: OWASP Session Management Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html
+  - title: "OWASP Application Security Verification Standard 5.0: V7 Session Management"
+    url: https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x16-V7-Session-Management.md
+  - title: "OWASP Top 10:2025 A07 Authentication Failures"
+    url: https://top10.owasp.org/2025/A07_2025-Authentication_Failures/
+cwe:
+  primary: 1464
+owasp: ["A07:2025"]
+asvs: [v5.0.0-7.4.1, v5.0.0-7.4.2, v5.0.0-7.4.3, v5.0.0-7.5.2]
+review:
+  status: draft

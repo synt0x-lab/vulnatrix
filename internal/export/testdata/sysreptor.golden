@@ -1,0 +1,59 @@
+== a13aad34-9c79-5b7a-97c5-664795e2fc5e.json 2026-12-22 10:00:00 +0000 UTC
+{
+  "format": "templates/v2",
+  "id": "a13aad34-9c79-5b7a-97c5-664795e2fc5e",
+  "images": [],
+  "tags": [
+    "vulnatrix",
+    "VX-SQLI-01",
+    "CWE-89",
+    "CWE-943",
+    "A05:2025"
+  ],
+  "translations": [
+    {
+      "data": {
+        "description": "First `<script>` paragraph, with a comma.\n\n- **one**\n- two\n",
+        "impact": "Impact.\n",
+        "recommendation": "1. Do\n2. Check\n",
+        "references": [
+          "https://cwe.mitre.org/data/definitions/89.html",
+          "https://example.org/?a=1&b=2"
+        ],
+        "summary": "Summary with <b>, & and \"quotes\".",
+        "title": "Quotes \"and\" <tags> & more"
+      },
+      "is_main": true,
+      "language": "en-US",
+      "status": "finished"
+    }
+  ]
+}
+== c0429ae0-f57b-50eb-b2fd-ae8e4dc3caac.json 2026-12-22 10:00:00 +0000 UTC
+{
+  "format": "templates/v2",
+  "id": "c0429ae0-f57b-50eb-b2fd-ae8e4dc3caac",
+  "images": [],
+  "tags": [
+    "vulnatrix",
+    "VX-AUTHZ-01",
+    "CWE-862"
+  ],
+  "translations": [
+    {
+      "data": {
+        "description": "Text.",
+        "impact": "Text.",
+        "recommendation": "Text.",
+        "references": [
+          "https://cwe.mitre.org/data/definitions/862.html"
+        ],
+        "summary": "Summary.",
+        "title": "Minimal"
+      },
+      "is_main": true,
+      "language": "en-US",
+      "status": "in-progress"
+    }
+  ]
+}

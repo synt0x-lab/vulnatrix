@@ -1,0 +1,52 @@
+id: VX-MISC-02
+title: Missing or Ineffective Cookie Security Attributes
+summary: The application sets a session cookie or another confidential cookie without at least one of the attributes that restrict its use in the browser. This removes a layer of protection for the cookie.
+description: |
+  When an application sets a cookie, it can use attributes to tell the browser how the cookie may be used. This finding covers cookies with a confidential value, above all session cookies. It applies if at least one of the following attributes is missing or has an unsuitable value:
+
+  - `Secure`: the browser sends the cookie only over HTTPS.
+  - `HttpOnly`: script in the page cannot read the cookie.
+  - `SameSite`: the value `Lax` or `Strict` limits whether the browser sends the cookie with requests that come from other websites. If the attribute is missing, the behavior depends on the browser. The value `None` switches the restriction off.
+
+  The attributes are independent of each other: only the points about the affected attributes are relevant.
+impact: |
+  A missing attribute does not give access to the cookie on its own. It makes other attacks easier or increases their consequences:
+
+  - Without `Secure`, the browser also sends the cookie over unencrypted HTTP connections. An attacker who can observe the network traffic can then read it if such a request takes place.
+  - Without `HttpOnly`, script that is injected through cross-site scripting can read the cookie and send it to the attacker.
+  - Without a suitable `SameSite` value, one layer of protection against cross-site request forgery is missing.
+
+  Whoever obtains a valid session cookie can usually act as the victim until the session ends.
+remediation: |
+  Set the affected attributes where the cookie is created. For session cookies, most frameworks offer a central setting.
+
+  - Set `Secure` on all cookies, and offer the application only over HTTPS.
+  - Set `HttpOnly` on every cookie that client-side script does not have to read. This always includes session cookies.
+  - Set `SameSite=Lax` or `SameSite=Strict`. Use `SameSite=None` only if the cookie is really needed in requests from other websites, for example in embedded content.
+  - Where possible, use the name prefix `__Host-`. The browser then accepts the cookie only if it is set with `Secure`, without a domain and for the path `/`.
+
+  The attributes do not replace protection against cross-site scripting and cross-site request forgery.
+
+  To verify the fix, inspect every `Set-Cookie` header, especially at login, at logout and when the session is renewed. Cookies can also be set by proxies or by client-side script.
+references:
+  - title: "CWE-1004: Sensitive Cookie Without 'HttpOnly' Flag"
+    url: https://cwe.mitre.org/data/definitions/1004.html
+  - title: "CWE-614: Sensitive Cookie in HTTPS Session Without 'Secure' Attribute"
+    url: https://cwe.mitre.org/data/definitions/614.html
+  - title: "CWE-1275: Sensitive Cookie with Improper SameSite Attribute"
+    url: https://cwe.mitre.org/data/definitions/1275.html
+  - title: "MDN: Set-Cookie"
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie
+  - title: OWASP Session Management Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html
+  - title: "OWASP Top 10:2025 A02 Security Misconfiguration"
+    url: https://top10.owasp.org/2025/A02_2025-Security_Misconfiguration/
+cwe:
+  primary: 1004
+  related: [614, 1275]
+  rationale: CWE has one entry per attribute and no common one for all three. CWE-1004 fits if HttpOnly is missing; if only Secure or SameSite is affected, CWE-614 or CWE-1275 describes the case.
+owasp: ["A02:2025"]
+asvs: [v5.0.0-3.3.1, v5.0.0-3.3.2, v5.0.0-3.3.3, v5.0.0-3.3.4]
+gobreakx: [VA-MISC-02]
+review:
+  status: draft

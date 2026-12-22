@@ -1,0 +1,40 @@
+id: VX-MISC-04
+title: Clickjacking
+summary: Other websites can embed pages of the application in a frame. An attacker can hide such a frame on their own page and trick a signed-in user into clicking elements of the application without noticing.
+description: |
+  The application does not tell the browser which websites may display its pages in a frame. An attacker can therefore load a page of the application into their own website, make it transparent and place it over harmless content. The victim believes they are clicking a button on the attacker's page, but the click goes to the application.
+
+  For an attack on a signed-in user, the browser must also send the session cookie inside the frame. Cookies with the attribute `SameSite=Lax` or `SameSite=Strict` are not sent when the application is embedded by a different site. Such cookies limit the attack, but they do not protect pages that work without a login, and they do not help against pages on the same site, such as another subdomain.
+impact: |
+  An attacker can cause a victim to perform individual actions in the application that need only clicks, for example confirming a dialog, changing a setting or granting a permission. The attacker does not see the content of the frame and cannot read data directly.
+
+  The victim must visit the attacker's page and interact with it. If the application offers no relevant action that can be triggered by a few clicks, or if the session cookie is not sent in the frame, the attack has little or no practical effect.
+remediation: |
+  Specify in the `Content-Security-Policy` response header who may embed the pages:
+
+  - `frame-ancestors 'none'` if no page needs to be embedded;
+  - `frame-ancestors 'self'` if only the application itself uses frames;
+  - a list of the exact origins if certain other websites have to embed pages.
+
+  Set the directive explicitly: `default-src` does not cover it, and it has no effect in a `meta` element. For old browsers, `X-Frame-Options` with the value `DENY` or `SAMEORIGIN` can be sent in addition. Browsers that support `frame-ancestors` then ignore it. The old value `ALLOW-FROM` must not be used, because current browsers ignore the whole header in that case.
+
+  In addition, set `SameSite=Lax` or `SameSite=Strict` on session cookies, and ask for the password again before critical actions.
+
+  To verify the fix, embed the affected page in a frame on a different origin. The browser must refuse to display it. Check all pages with actions, not only the start page.
+references:
+  - title: "CWE-1021: Improper Restriction of Rendered UI Layers or Frames"
+    url: https://cwe.mitre.org/data/definitions/1021.html
+  - title: OWASP Clickjacking Defense Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Clickjacking_Defense_Cheat_Sheet.html
+  - title: "W3C Content Security Policy Level 3: frame-ancestors"
+    url: https://www.w3.org/TR/CSP3/#directive-frame-ancestors
+  - title: "MDN: X-Frame-Options"
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options
+  - title: "OWASP Top 10:2025 A06 Insecure Design"
+    url: https://top10.owasp.org/2025/A06_2025-Insecure_Design/
+cwe:
+  primary: 1021
+owasp: ["A06:2025"]
+asvs: [v5.0.0-3.4.6]
+review:
+  status: draft

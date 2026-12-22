@@ -1,0 +1,42 @@
+id: VX-AUTH-07
+title: Missing or Excessive Session Timeout
+summary: Sessions of signed-in users do not expire or expire only after a very long time. A session that falls into the wrong hands can be used for correspondingly long.
+description: |
+  Two limits determine how long a session lasts: the time without activity after which it ends, and the maximum duration regardless of activity. In the application, at least one of these limits is missing or is too long for the protection the data needs.
+
+  The limits must be enforced on the server. If only the cookie expires or a script in the page logs the user out, a copied session identifier remains valid. For tokens such as JSON Web Tokens (JWT), the expiry date in the token has the same function as the maximum duration.
+impact: |
+  An attacker who has obtained a session identifier can use it for a long time. On shared or unattended devices, another person may be able to continue the session of the previous user.
+
+  The timeout does not prevent the theft of a session. It limits the period in which a stolen session is useful. A limit on inactivity alone does not stop an attacker who sends requests regularly, which is why a maximum duration is needed as well.
+remediation: |
+  Define both limits according to the sensitivity of the application, and enforce them on the server.
+
+  NIST SP 800-63B-4 gives the following values, depending on the required assurance level of the authentication. The 12 hours at AAL3 are mandatory; the other values are recommendations:
+
+  - **AAL1** (a single factor is sufficient): a maximum duration of 30 days; a limit on inactivity is optional.
+  - **AAL2** (two factors): a maximum duration of 24 hours and 1 hour of inactivity.
+  - **AAL3** (two factors, one of them a hardware-protected key): a maximum duration of 12 hours and 15 minutes of inactivity.
+
+  Shorter times can be appropriate, for example for administrative access. Document the values chosen and the reasons for them.
+
+  - After the time has passed, invalidate the session on the server and ask for a new login.
+  - Give access tokens a short validity period, and limit the total duration for which they can be renewed.
+  - Warn users before the session ends, so that they do not lose their input.
+
+  To verify the fix, save a session identifier and use it again after the limit for inactivity has passed. Then keep a session active with regular requests and check that it ends at the maximum duration. For the test, the limits can be shortened temporarily.
+references:
+  - title: "CWE-1463: Insufficient Session Timeout Value"
+    url: https://cwe.mitre.org/data/definitions/1463.html
+  - title: "NIST SP 800-63B-4: Authentication and Authenticator Management"
+    url: https://pages.nist.gov/800-63-4/sp800-63b.html
+  - title: OWASP Session Management Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html
+  - title: "OWASP Top 10:2025 A07 Authentication Failures"
+    url: https://top10.owasp.org/2025/A07_2025-Authentication_Failures/
+cwe:
+  primary: 1463
+owasp: ["A07:2025"]
+asvs: [v5.0.0-7.1.1, v5.0.0-7.3.1, v5.0.0-7.3.2]
+review:
+  status: draft

@@ -1,0 +1,39 @@
+id: VX-AUTH-10
+title: Missing Authentication for a Critical Function
+summary: A function that should be available only to signed-in users can be called without any login. Anyone who can reach the application can use it.
+description: |
+  The application performs the function without asking who is calling it. A request without a session and without credentials is answered in the same way as one from a signed-in user.
+
+  This often affects functions that are not linked in the user interface: administrative and maintenance functions, interfaces between internal services, or endpoints that were added later and are missing from the central login check. It is sometimes assumed that nobody knows the address, or that only the internal network can reach it.
+
+  If the caller is signed in but does not have the necessary permission, the missing control is the authorization, not the authentication.
+impact: |
+  An attacker needs no account. Depending on the function, they can read confidential data, change data or settings, or control the application.
+
+  The address of the function is not a protection. It can often be found in client-side code, in documentation or through systematic attempts. Automated scans look for well-known addresses of this kind on the whole internet.
+remediation: |
+  Require authentication on the server before the function runs.
+
+  - Enforce the login centrally for all endpoints, and list the few public ones explicitly as exceptions. A new endpoint is then protected without further action.
+  - After the login, also check whether the user has permission for the function.
+  - Require authentication between internal services as well. A restriction to certain networks is a useful addition but does not replace it.
+  - Switch off functions that are not needed in production.
+
+  If the function has been reachable from the internet, check in the logs whether it was used without permission.
+
+  To verify the fix, repeat the original request without a session and with an invalid one. Both must be refused, and the function must not have any effect. Add an automated test that calls all endpoints without a login and compares the result with the list of public endpoints.
+references:
+  - title: "CWE-306: Missing Authentication for Critical Function"
+    url: https://cwe.mitre.org/data/definitions/306.html
+  - title: OWASP Authentication Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+  - title: "OWASP Web Security Testing Guide 4.2: Testing for Bypassing Authentication Schema"
+    url: https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/04-Authentication_Testing/04-Testing_for_Bypassing_Authentication_Schema/
+  - title: "OWASP Top 10:2025 A07 Authentication Failures"
+    url: https://top10.owasp.org/2025/A07_2025-Authentication_Failures/
+cwe:
+  primary: 306
+owasp: ["A07:2025"]
+asvs: [v5.0.0-8.2.1, v5.0.0-8.3.1]
+review:
+  status: draft
