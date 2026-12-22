@@ -1,6 +1,17 @@
 # Task runner (https://taskfile.dev). Run `task` to list tasks.
 version: "3"
 
+# A failed command in front of a pipe must fail the task.
+set: [pipefail]
+
+vars:
+  RELEASE_DIR: bin/release
+  ASSETS_DIR: bin/release/assets
+  # cosign v3.1.6 (2026-11-25) and actionlint v1.7.12 (2026-03-30), run from
+  # their pinned module versions.
+  COSIGN: go run github.com/sigstore/cosign/v3/cmd/cosign@v3.1.6
+  ACTIONLINT: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+
 tasks:
   default:
     silent: true
@@ -8,10 +19,11 @@ tasks:
       - task --list
 
   lint:
-    desc: Lint the code
+    desc: Lint the code and the workflows
     cmds:
       - golangci-lint run ./...
       - go mod tidy -diff
+      - "{{.ACTIONLINT}}"
 
   test:
     desc: Run all tests
@@ -22,6 +34,11 @@ tasks:
     desc: Validate the findings
     cmds:
       - go run ./cmd/vulnatrix validate
+
+  validate:previous:
+    desc: Validate the findings and compare them with the last release (uses gh)
+    cmds:
+      - tools/validate-previous.sh
 
   links:
     desc: Check that the references of the findings still answer (uses the network)
@@ -50,3 +67,41 @@ tasks:
       - go run ./cmd/vulnatrix export --format sysreptor --include-typical-cvss --out dist/contract/sysreptor-cvss.tar.gz
       - go run ./cmd/vulnatrix export --format pwndoc --include-typical-cvss --out dist/contract/pwndoc-cvss.json
       - tools/contract/run.sh
+
+  release:prepare:
+    desc: Turn the Unreleased section of CHANGELOG.md into the release and set the version in CITATION.cff and the examples of README.md; commits nothing (VERSION=vX.Y.Z)
+    requires: { vars: [VERSION] }
+    cmds:
+      - tools/release-prepare.sh {{.VERSION}}
+
+  release:notes:
+    desc: Check a release tag and write its notes from CHANGELOG.md to bin/release/notes.md (VERSION=vX.Y.Z[-rc.N])
+    requires: { vars: [VERSION] }
+    cmds:
+      - mkdir -p {{.RELEASE_DIR}}
+      # No empty or partial notes.md stays behind after a failed check.
+      - tools/release-notes.sh {{.VERSION}} > {{.RELEASE_DIR}}/notes.md || { rm -f {{.RELEASE_DIR}}/notes.md; exit 1; }
+
+  release:assets:
+    desc: Build the release files of the checked-out commit into bin/release/assets (VERSION)
+    requires: { vars: [VERSION] }
+    cmds:
+      - task: release:notes
+      - rm -rf {{.ASSETS_DIR}}
+      - tools/release-assets.sh {{.VERSION}} {{.ASSETS_DIR}}
+
+  release:checksums:
+    desc: Write SHA256SUMS of every release file and sign it (COSIGN_FLAGS, keyless in CI)
+    dir: "{{.ASSETS_DIR}}"
+    cmds:
+      - rm -f SHA256SUMS SHA256SUMS.sigstore.json
+      - sha256sum -- * > ../SHA256SUMS && mv ../SHA256SUMS SHA256SUMS
+      - "{{.COSIGN}} sign-blob --yes {{.COSIGN_FLAGS}} --bundle SHA256SUMS.sigstore.json SHA256SUMS"
+
+  release:verify:
+    desc: Check the release files and the signature (COSIGN_VERIFY_FLAGS, e.g. --key or the keyless identity)
+    requires: { vars: [COSIGN_VERIFY_FLAGS] }
+    dir: "{{.ASSETS_DIR}}"
+    cmds:
+      - sha256sum --check --strict --quiet SHA256SUMS
+      - "{{.COSIGN}} verify-blob --bundle SHA256SUMS.sigstore.json {{.COSIGN_VERIFY_FLAGS}} SHA256SUMS"

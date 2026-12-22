@@ -10,6 +10,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"strconv"
 	"strings"
 	"time"
@@ -33,6 +34,7 @@ const usage = `usage:
   vulnatrix new      [--findings dir] CLASS
   vulnatrix approve  [--findings dir] ID     (the maintainer, in a terminal)
   vulnatrix links    [--findings dir]        (uses the network)
+  vulnatrix version
 
 formats: %s
 %s need a severity for every finding. In a terminal, export asks for the
@@ -49,6 +51,28 @@ links asks whether the references of the findings still answer. It is the only
 command that uses the network. It fails if a page is gone or cannot be reached;
 pages that moved or refuse automated requests are only listed.
 `
+
+// version is set by the release build (tools/release-assets.sh). Without it,
+// currentVersion takes the module version, which "go install ...@latest" records.
+var version string
+
+func currentVersion() string {
+	module := ""
+	if info, ok := debug.ReadBuildInfo(); ok {
+		module = info.Main.Version
+	}
+	return resolveVersion(version, module)
+}
+
+func resolveVersion(release, module string) string {
+	switch {
+	case release != "":
+		return release
+	case module == "" || module == "(devel)":
+		return "0.0.0-dev"
+	}
+	return strings.TrimPrefix(module, "v")
+}
 
 var errUsage = errors.New("wrong arguments")
 
@@ -104,6 +128,9 @@ func run(e env, args []string) error {
 		return approve(e, fs, args[1:])
 	case "links":
 		return checkLinks(e, fs, args[1:])
+	case "version", "--version":
+		_, err := fmt.Fprintf(e.out, "vulnatrix %s (schema %s, CWE %s)\n", currentVersion(), finding.SchemaVersion, catalog.CWEVersion())
+		return err
 	case "help", "-h", "--help":
 		printUsage(e.out)
 		return nil

@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: If you use Vulnatrix, please cite it as below.
+type: dataset
+title: "Vulnatrix: ready-to-use pentest finding texts bound to CWE"
+abstract: >-
+  An open library of pentest finding texts. Each finding has a title,
+  description, impact, remediation and references, is bound to a CWE, and is
+  kept in one canonical format with exports for reporting tools.
+authors:
+  - name: synt0x
+    website: https://synt0x.com
+repository-code: https://github.com/synt0x-lab/vulnatrix
+url: https://github.com/synt0x-lab/vulnatrix
+license: CC0-1.0
+keywords:
+  - CWE
+  - penetration testing
+  - pentest report
+  - finding templates
+  - security
+  - dataset

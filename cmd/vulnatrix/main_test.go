@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/synt0x-lab/vulnatrix/internal/finding"
 	"github.com/synt0x-lab/vulnatrix/schema"
 )
 
@@ -232,4 +233,30 @@ func TestPreviousRelease(t *testing.T) {
 	}
 	c.refused(c.run("", false, "validate", "--findings", findings, "--previous", "dist/vulnatrix.json"), "VX-AUTHZ-01")
 	c.refused(c.run("", false, "validate", "--findings", findings, "--previous", "missing.json"), "missing.json")
+}
+
+func TestVersion(t *testing.T) {
+	for _, c := range []struct{ release, module, want string }{
+		{"0.1.0", "v9.9.9", "0.1.0"}, // the release build wins
+		{"0.1.0", "", "0.1.0"},
+		{"", "v0.1.0", "0.1.0"}, // go install ...@latest
+		{"", "v0.1.0-rc.1", "0.1.0-rc.1"},
+		{"", "(devel)", "0.0.0-dev"},
+		{"", "", "0.0.0-dev"},
+	} {
+		if got := resolveVersion(c.release, c.module); got != c.want {
+			t.Errorf("release %q, module %q: %q, want %q", c.release, c.module, got, c.want)
+		}
+	}
+
+	old := version
+	t.Cleanup(func() { version = old })
+	version = "1.2.3"
+	var out bytes.Buffer
+	if err := run(env{out: &out}, []string{"version"}); err != nil {
+		t.Fatal(err)
+	}
+	if want := "vulnatrix 1.2.3 (schema " + finding.SchemaVersion; !strings.HasPrefix(out.String(), want) {
+		t.Errorf("version prints %q, want it to start with %q", out.String(), want)
+	}
 }
