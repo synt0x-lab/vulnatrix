@@ -7,6 +7,8 @@ reused; a withdrawn finding keeps its ID.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-22
+
 First release.
 
 - 56 findings for web application pentests, each bound to a primary CWE
