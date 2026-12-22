@@ -44,4 +44,7 @@ owasp: ["A02:2025"]
 asvs: [v5.0.0-3.4.2]
 gobreakx: [VA-CORS-01]
 review:
-  status: draft
+  status: approved
+  reviewedBy: synt0x
+  reviewedAt: 2026-12-22
+  contentHash: sha256:45f48b685a6b312fbeaad43ef91085881ffd7f7cbda424c635b137fc214c9bf3

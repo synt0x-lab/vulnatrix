@@ -40,4 +40,7 @@ typicalCvss:
   vector: CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N
   rationale: Assumes that the login is based on the token and that an attacker without an account can forge it. They can choose any user, privileged accounts included, which is why the impact on confidentiality and integrity is high.
 review:
-  status: draft
+  status: approved
+  reviewedBy: synt0x
+  reviewedAt: 2026-12-22
+  contentHash: sha256:86ef824d6819157b4b4c5cfc3723b679c91b1a9066aaa9fac9a6c61c18f0c14d

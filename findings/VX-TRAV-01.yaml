@@ -43,4 +43,7 @@ typicalCvss:
   rationale: Assumes a function that only reads files, an attacker with an ordinary user account, and readable files with confidential content such as credentials.
 gobreakx: [VA-TRAV-01]
 review:
-  status: draft
+  status: approved
+  reviewedBy: synt0x
+  reviewedAt: 2026-12-22
+  contentHash: sha256:bb67d88b1a29c495c2e43c42a87623ae2ef6ed86c6ef4bd3ce6a7fbb251c946c

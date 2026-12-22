@@ -40,4 +40,7 @@ typicalCvss:
   rationale: Assumes a function that only reads, an attacker with an ordinary user account, and identifiers that can be enumerated, so that confidential data of all users is exposed.
 gobreakx: [VA-IDOR-01]
 review:
-  status: draft
+  status: approved
+  reviewedBy: synt0x
+  reviewedAt: 2026-12-22
+  contentHash: sha256:464ac35f6e02384adafc07676a130735abb182833f7fbec91643e3c6d7989fc9

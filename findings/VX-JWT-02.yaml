@@ -39,4 +39,7 @@ owasp: ["A07:2025"]
 asvs: [v5.0.0-9.2.1, v5.0.0-9.2.2, v5.0.0-9.2.3, v5.0.0-9.2.4]
 gobreakx: [VA-JWT-02]
 review:
-  status: draft
+  status: approved
+  reviewedBy: synt0x
+  reviewedAt: 2026-12-22
+  contentHash: sha256:0ff151cb9aa17fa6f576eceff1055da39688c3fc173da796831341dfbeb8f7a0

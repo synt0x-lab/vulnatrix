@@ -39,4 +39,7 @@ owasp: ["A01:2025"]
 asvs: [v5.0.0-1.3.6, v5.0.0-13.2.4, v5.0.0-13.2.5, v5.0.0-15.3.2]
 gobreakx: [VA-SSRF-01, VA-SSRF-02]
 review:
-  status: draft
+  status: approved
+  reviewedBy: synt0x
+  reviewedAt: 2026-12-22
+  contentHash: sha256:e372e6cb3243bc2e63a856dd624f8f96eda235466fec2475029746b41b69817a

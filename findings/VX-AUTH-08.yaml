@@ -42,4 +42,7 @@ owasp: ["A07:2025"]
 asvs: [v5.0.0-6.4.2, v5.0.0-6.4.3, v5.0.0-6.5.1, v5.0.0-11.5.1]
 gobreakx: [VA-CRYPT-02]
 review:
-  status: draft
+  status: approved
+  reviewedBy: synt0x
+  reviewedAt: 2026-12-22
+  contentHash: sha256:a84f090805b4e42e516586d74c2713a2fa9ec927abf660d6fbecd068c8a72ff5

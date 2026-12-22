@@ -43,4 +43,7 @@ typicalCvss:
   rationale: Assumes an injection reachable over the network with an ordinary user account, and a database account that can read and change all data of the application.
 gobreakx: [VA-SQLI-01, VA-SQLI-02, VA-SQLI-03]
 review:
-  status: draft
+  status: approved
+  reviewedBy: synt0x
+  reviewedAt: 2026-12-22
+  contentHash: sha256:22ed45598ecb9b738d2c304f535ec75c4a935fd1fbedaccb9920ca2fb8207ffb

@@ -44,4 +44,7 @@ typicalCvss:
   rationale: Assumes an attacker with an ordinary user account and a victim who opens the affected page; the effect is limited to the victim's browser session.
 gobreakx: [VA-XSS-01, VA-XSS-02]
 review:
-  status: draft
+  status: approved
+  reviewedBy: synt0x
+  reviewedAt: 2026-12-22
+  contentHash: sha256:e33df79b6dab343d30d1a3992666816718d6a4c04beddaf165607999e552e3f2

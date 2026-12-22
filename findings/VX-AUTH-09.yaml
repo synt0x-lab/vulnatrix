@@ -39,4 +39,7 @@ typicalCvss:
   rationale: Assumes an attacker without an account, a victim who opens the link in the genuine e-mail, and an account without a second factor that is then taken over completely. The attacker can choose the account of any user, privileged accounts included, which is why the impact on confidentiality and integrity is high.
 variantOf: VX-AUTH-08
 review:
-  status: draft
+  status: approved
+  reviewedBy: synt0x
+  reviewedAt: 2026-12-22
+  contentHash: sha256:3ae3b1d5919c495a7edb5e0a1efe0b21a470f28c18bb05c8de8281c14cbc95bf

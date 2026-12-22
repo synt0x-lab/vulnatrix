@@ -36,4 +36,7 @@ owasp: ["A08:2025"]
 asvs: [v5.0.0-15.3.3, v5.0.0-8.2.3]
 gobreakx: [VA-MASS-01]
 review:
-  status: draft
+  status: approved
+  reviewedBy: synt0x
+  reviewedAt: 2026-12-22
+  contentHash: sha256:a1269f51c712029e04a231c59e7f127136c26d224ea2fc3f8a9d98a7b8801128

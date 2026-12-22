@@ -36,4 +36,7 @@ asvs: [v5.0.0-1.3.7]
 gobreakx: [VA-SSTI-01]
 variantOf: VX-CODE-01
 review:
-  status: draft
+  status: approved
+  reviewedBy: synt0x
+  reviewedAt: 2026-12-22
+  contentHash: sha256:9045d2b58beb9c65ae2ccaf0f16d62d558dadd908d2f61b97d81cf464b7ca34f

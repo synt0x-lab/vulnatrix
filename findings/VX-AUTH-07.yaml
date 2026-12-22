@@ -39,4 +39,7 @@ cwe:
 owasp: ["A07:2025"]
 asvs: [v5.0.0-7.1.1, v5.0.0-7.3.1, v5.0.0-7.3.2]
 review:
-  status: draft
+  status: approved
+  reviewedBy: synt0x
+  reviewedAt: 2026-12-22
+  contentHash: sha256:de031f1b09cd7e4b293c6610d2897bc8df43a61b2ead4107fa31f4dca1747eaf

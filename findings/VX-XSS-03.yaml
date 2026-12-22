@@ -43,4 +43,7 @@ typicalCvss:
   vector: CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:A/VC:N/VI:N/VA:N/SC:L/SI:L/SA:N
   rationale: Assumes an attacker without an account and a victim who opens a prepared link; the effect is limited to the victim's browser session.
 review:
-  status: draft
+  status: approved
+  reviewedBy: synt0x
+  reviewedAt: 2026-12-22
+  contentHash: sha256:23dddd4afb32ac626f4401f93e82916d8328e1bcfede974c401da260e368b451

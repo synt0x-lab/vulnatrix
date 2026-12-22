@@ -37,4 +37,7 @@ typicalCvss:
   vector: CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N
   rationale: Assumes an attacker with an ordinary user account and code that runs without effective isolation, with the permissions of the application.
 review:
-  status: draft
+  status: approved
+  reviewedBy: synt0x
+  reviewedAt: 2026-12-22
+  contentHash: sha256:4778e88145c532ae2408171d9d5fe35baaf4f0116fca45583bec6d117edd9314
